@@ -34,7 +34,7 @@ export default function AdSlot({ placement }: { placement: AdPlacement }) {
   if (!enabled) {
     if (!isDev) return null;
     return (
-      <div className="my-6 flex min-h-[100px] items-center justify-center rounded-xl border border-dashed border-stone-300 bg-stone-50 px-4 text-center text-xs text-stone-500">
+      <div className="my-6 flex min-h-[100px] items-center justify-center rounded-xl border border-dashed border-line bg-ink/10 px-4 text-center text-xs text-ink-soft">
         [개발 모드] 광고 자리 &apos;{placement}&apos; — lib/ads.ts에 애드센스 ID를 넣으면 표시됩니다
       </div>
     );
@@ -42,7 +42,7 @@ export default function AdSlot({ placement }: { placement: AdPlacement }) {
 
   return (
     <aside aria-label="광고" className="my-6">
-      <p className="mb-1 text-[10px] tracking-wider text-stone-400">광고</p>
+      <p className="mb-1 text-[10px] tracking-wider text-ink-soft">광고</p>
       <div className="min-h-[100px] overflow-hidden">
         <ins
           className="adsbygoogle"

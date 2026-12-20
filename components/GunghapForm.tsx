@@ -25,11 +25,11 @@ export default function GunghapForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8" noValidate>
-      <fieldset className="space-y-4 rounded-2xl border border-line bg-white/60 p-4">
+      <fieldset className="space-y-4 rounded-2xl border border-line bg-card/60 p-4">
         <legend className="px-1 font-serif text-lg font-bold">나</legend>
         <BirthFields value={a} onChange={setA} prefix="a-" namePlaceholder="내 이름" />
       </fieldset>
-      <fieldset className="space-y-4 rounded-2xl border border-line bg-white/60 p-4">
+      <fieldset className="space-y-4 rounded-2xl border border-line bg-card/60 p-4">
         <legend className="px-1 font-serif text-lg font-bold">상대방</legend>
         <BirthFields value={b} onChange={setB} prefix="b-" namePlaceholder="상대방 이름" />
       </fieldset>
@@ -41,7 +41,7 @@ export default function GunghapForm() {
       )}
       <button
         type="submit"
-        className="h-14 w-full rounded-2xl bg-seal text-lg font-bold text-white shadow-md transition hover:bg-seal-dark active:scale-[0.99]"
+        className="h-14 w-full rounded-2xl bg-seal text-lg font-bold text-night shadow-md transition hover:bg-seal-dark active:scale-[0.99]"
       >
         궁합 보기
       </button>

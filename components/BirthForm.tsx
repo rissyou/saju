@@ -32,7 +32,7 @@ export default function BirthForm() {
 
       <button
         type="submit"
-        className="h-14 w-full rounded-2xl bg-seal text-lg font-bold text-white shadow-md transition hover:bg-seal-dark active:scale-[0.99]"
+        className="h-14 w-full rounded-2xl bg-seal text-lg font-bold text-night shadow-md transition hover:bg-seal-dark active:scale-[0.99]"
       >
         내 사주 보기
       </button>

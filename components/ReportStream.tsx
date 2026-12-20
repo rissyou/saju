@@ -12,6 +12,7 @@ import {
 import { restoreUnlock } from "@/lib/accountClient";
 import { subjectCanonical, type PaySubject } from "@/lib/paySubject";
 import { priceLabel } from "@/lib/prices";
+import TellerByline from "./TellerByline";
 import PaymentSheet from "./PaymentSheet";
 
 type Status = "loading" | "streaming" | "done" | "error" | "locked";
@@ -113,7 +114,7 @@ function SectionCards({ text, streaming }: { text: string; streaming: boolean })
       {sections.map((section, si) => {
         const isLastSection = si === sections.length - 1;
         return (
-          <article key={si} className="rounded-2xl border border-line bg-white p-4">
+          <article key={si} className="rounded-2xl border border-line bg-card p-4">
             {section.title && <h3 className="mb-2 font-serif text-lg font-bold text-seal">{section.title}</h3>}
             {section.paragraphs.map((p, pi) => {
               const showCursor = streaming && isLastSection && pi === section.paragraphs.length - 1;
@@ -132,10 +133,10 @@ function SectionCards({ text, streaming }: { text: string; streaming: boolean })
 
 function LoadingSkeleton({ label }: { label: string }) {
   return (
-    <div aria-live="polite" className="space-y-3 rounded-2xl border border-line bg-white p-4">
+    <div aria-live="polite" className="space-y-3 rounded-2xl border border-line bg-card p-4">
       <p className="text-sm text-ink-soft">{label}</p>
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-4 animate-pulse rounded bg-stone-200" style={{ width: `${90 - i * 15}%` }} />
+        <div key={i} className="h-4 animate-pulse rounded bg-ink/10" style={{ width: `${90 - i * 15}%` }} />
       ))}
     </div>
   );
@@ -145,7 +146,7 @@ function RetryBox({ onRetry }: { onRetry: () => void }) {
   return (
     <div role="alert" className="rounded-2xl bg-seal/10 p-4 text-center">
       <p className="text-[15px] text-seal">풀이를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
-      <button type="button" onClick={onRetry} className="mt-3 h-11 rounded-xl bg-seal px-5 text-base font-semibold text-white">
+      <button type="button" onClick={onRetry} className="mt-3 h-11 rounded-xl bg-seal px-5 text-base font-semibold text-night">
         풀이 다시 생성
       </button>
     </div>
@@ -187,7 +188,7 @@ function ReportPart({
 
 function LockedPreview({ config, onUnlock }: { config: ReportConfig; onUnlock: () => void }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-line bg-white">
+    <div className="relative overflow-hidden rounded-2xl border border-line bg-card">
       {/* 흐림 처리된 미리보기 (실제 내용 아님) */}
       <div aria-hidden className="pointer-events-none space-y-5 p-4 blur-[6px] select-none">
         {config.paidSections.map((title) => (
@@ -200,7 +201,7 @@ function LockedPreview({ config, onUnlock }: { config: ReportConfig; onUnlock: (
           </div>
         ))}
       </div>
-      <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-white/30 via-white/80 to-white px-6 text-center">
+      <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-card/30 via-card/80 to-card px-6 text-center">
         <p className="font-serif text-xl font-bold">상세 리포트</p>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
           {config.paidSections.join(" · ")}
@@ -210,7 +211,7 @@ function LockedPreview({ config, onUnlock }: { config: ReportConfig; onUnlock: (
         <button
           type="button"
           onClick={onUnlock}
-          className="mt-5 h-14 w-full rounded-2xl bg-seal text-lg font-bold text-white shadow-md transition hover:bg-seal-dark active:scale-[0.99]"
+          className="mt-5 h-14 w-full rounded-2xl bg-seal text-lg font-bold text-night shadow-md transition hover:bg-seal-dark active:scale-[0.99]"
         >
           {priceLabel(config.subject.product)} 결제하고 전체 보기
         </button>
@@ -249,6 +250,7 @@ export default function ReportStream({ config }: { config: ReportConfig }) {
       <h2 id="report-title" className="font-serif text-xl font-bold">
         {config.title}
       </h2>
+      <TellerByline />
 
       <ReportPart
         key={`free-${freeAttempt}`}

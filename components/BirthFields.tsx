@@ -11,7 +11,7 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTES = Array.from({ length: 60 }, (_, i) => i);
 
 const fieldClass =
-  "h-12 w-full rounded-xl border border-line bg-white px-3 text-base text-ink outline-none transition focus:border-seal focus:ring-2 focus:ring-seal/20 disabled:bg-stone-100 disabled:text-stone-400";
+  "h-12 w-full rounded-xl border border-line bg-card px-3 text-base text-ink outline-none transition focus:border-seal focus:ring-2 focus:ring-seal/20 disabled:bg-ink/10 disabled:text-ink-soft";
 
 function Segmented<T extends string>({
   name,
@@ -25,12 +25,12 @@ function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-1 rounded-xl bg-stone-200/60 p-1">
+    <div className="grid grid-cols-2 gap-1 rounded-xl bg-night/60 border border-line p-1">
       {options.map((o) => (
         <label
           key={o.value}
           className={`flex h-11 cursor-pointer items-center justify-center rounded-lg text-base font-medium transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-seal ${
-            value === o.value ? "bg-white text-ink shadow-sm" : "text-ink-soft"
+            value === o.value ? "bg-seal font-bold text-night shadow-sm" : "text-ink-soft"
           }`}
         >
           <input
@@ -274,7 +274,7 @@ export default function BirthFields({
         <p className="text-xs text-ink-soft">출생지 경도로 실제 태양시를 보정해요.</p>
       </Field>
 
-      <details className="group rounded-xl border border-line bg-white/60 px-4">
+      <details className="group rounded-xl border border-line bg-card/60 px-4">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-sm font-semibold text-ink-soft">
           고급 옵션
           <span className="transition group-open:rotate-180">⌄</span>

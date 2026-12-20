@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#faf7f0",
+  themeColor: "#0b1230",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -24,10 +24,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ko" className="antialiased">
       <body>
         {/* 모바일 기준: 최대 너비 480px, 가로 중앙 정렬 */}
-        <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-paper px-4 shadow-[0_0_24px_rgba(0,0,0,0.06)]">
-          <header className="flex h-14 items-center justify-between border-b border-line/70">
-            <Link href="/" className="flex h-11 items-center font-serif text-[15px] font-bold text-ink">
-              AI 사주 리포트
+        <div className="night-sky mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 shadow-[0_0_60px_rgba(0,0,0,0.6)]">
+          <header className="flex h-14 items-center justify-between border-b border-seal/20">
+            <Link href="/" className="flex h-11 items-center gap-1.5 font-serif text-[15px] font-bold">
+              <span aria-hidden className="text-seal">☾</span>
+              <span className="gold-text">AI 사주 리포트</span>
             </Link>
             <AuthStatus />
           </header>

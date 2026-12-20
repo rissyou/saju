@@ -56,14 +56,14 @@ export default function AccountView() {
     </p>
   );
 
-  if (!account) return <div className="h-40 animate-pulse rounded-2xl border border-line bg-white" aria-label="불러오는 중" />;
+  if (!account) return <div className="h-40 animate-pulse rounded-2xl border border-line bg-card" aria-label="불러오는 중" />;
 
   if (!account.loggedIn) {
     return (
       <div className="space-y-4">
         {errorBox}
         {account.available ? (
-          <div className="rounded-2xl border border-line bg-white p-5 text-center">
+          <div className="rounded-2xl border border-line bg-card p-5 text-center">
             <p className="text-[15px] leading-relaxed text-ink">
               로그인하면 내 사주를 저장하고, 결제한 상세 리포트를 다른 기기에서도 볼 수 있어요.
             </p>
@@ -96,7 +96,7 @@ export default function AccountView() {
         <b>{account.nickname ?? "회원"}</b>님, 반가워요.
       </p>
 
-      <section aria-labelledby="saved" className="rounded-2xl border border-line bg-white p-4">
+      <section aria-labelledby="saved" className="rounded-2xl border border-line bg-card p-4">
         <h2 id="saved" className="font-serif text-lg font-bold">
           저장된 내 사주
         </h2>
@@ -110,7 +110,7 @@ export default function AccountView() {
                   saveInput(profile);
                   router.push("/result");
                 }}
-                className="h-12 rounded-xl bg-seal font-semibold text-white"
+                className="h-12 rounded-xl bg-seal font-semibold text-night"
               >
                 사주 보기
               </button>
@@ -143,7 +143,7 @@ export default function AccountView() {
           type="button"
           disabled={busy}
           onClick={() => run(logout, () => router.replace("/"))}
-          className="h-12 rounded-xl border border-line bg-white font-semibold text-ink"
+          className="h-12 rounded-xl border border-line bg-card font-semibold text-ink"
         >
           로그아웃
         </button>
@@ -155,7 +155,7 @@ export default function AccountView() {
               void run(withdraw, () => router.replace("/"));
             }
           }}
-          className="h-12 rounded-xl border border-line bg-white font-semibold text-seal"
+          className="h-12 rounded-xl border border-line bg-card font-semibold text-seal"
         >
           회원 탈퇴
         </button>

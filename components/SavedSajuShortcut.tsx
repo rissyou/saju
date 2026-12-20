@@ -34,7 +34,7 @@ export default function SavedSajuShortcut() {
       type="button"
       onClick={open}
       disabled={loading}
-      className="mb-6 h-14 w-full rounded-2xl border-2 border-seal bg-white text-lg font-bold text-seal"
+      className="mb-6 h-14 w-full rounded-2xl border-2 border-seal bg-card text-lg font-bold text-seal"
     >
       {loading ? "불러오는 중…" : "저장된 내 사주 보기"}
     </button>

@@ -1,61 +1,59 @@
 import Link from "next/link";
 import BirthForm from "@/components/BirthForm";
 import SavedSajuShortcut from "@/components/SavedSajuShortcut";
+import TellerHero from "@/components/TellerHero";
+import TellerIntro from "@/components/TellerIntro";
+import TrustBadges from "@/components/TrustBadges";
+
+const MENU = [
+  { href: "/today", title: "오늘의 운세", sub: "띠별 · 나만의 일진", mark: "日" },
+  { href: "/gunghap", title: "사주 궁합", sub: "두 사람의 합과 충", mark: "合" },
+  { href: "/sinnyeon/2027", title: "2027년 신년운세", sub: "정미년 붉은 양의 해", mark: "年" },
+  { href: "/ilju", title: "60일주 총정리", sub: "갑자부터 계해까지", mark: "柱" },
+] as const;
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col py-8">
-      <header className="mb-8 text-center">
-        <p className="font-serif text-sm tracking-[0.3em] text-seal">四柱八字</p>
-        <h1 className="mt-2 font-serif text-3xl font-bold">AI 사주 리포트</h1>
+    <main className="flex flex-1 flex-col py-6">
+      <header className="mb-6 text-center">
+        <TellerHero />
+        <p className="mt-4 font-serif text-xs tracking-[0.4em] text-seal">四柱八字 · AI REPORT</p>
+        <h1 className="mt-2 font-serif text-[32px] font-bold leading-tight gold-text">AI 사주 리포트</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">
           절기·서머타임·출생지 경도까지 보정한
           <br />
-          정확한 만세력으로 풀이해 드려요.
+          정확한 만세력 위에, 당신만의 이야기를 풀어 드려요.
         </p>
       </header>
-      <SavedSajuShortcut />
-      <BirthForm />
-      <Link
-        href="/today"
-        className="mt-6 flex min-h-12 items-center justify-between rounded-xl border border-line bg-white px-4 text-[15px]"
-      >
-        <span>
-          <b className="font-serif">오늘의 운세</b>
-          <span className="ml-2 text-sm text-ink-soft">띠별 · 나만의 일진</span>
-        </span>
-        <span className="text-seal">›</span>
-      </Link>
-      <Link
-        href="/gunghap"
-        className="mt-2 flex min-h-12 items-center justify-between rounded-xl border border-line bg-white px-4 text-[15px]"
-      >
-        <span>
-          <b className="font-serif">사주 궁합 보기</b>
-          <span className="ml-2 text-sm text-ink-soft">두 사람의 합과 충</span>
-        </span>
-        <span className="text-seal">›</span>
-      </Link>
-      <Link
-        href="/sinnyeon/2027"
-        className="mt-2 flex min-h-12 items-center justify-between rounded-xl border border-line bg-white px-4 text-[15px]"
-      >
-        <span>
-          <b className="font-serif">2027년 띠별 운세</b>
-          <span className="ml-2 text-sm text-ink-soft">정미년 붉은 양의 해</span>
-        </span>
-        <span className="text-seal">›</span>
-      </Link>
-      <Link
-        href="/ilju"
-        className="mt-2 flex min-h-12 items-center justify-between rounded-xl border border-line bg-white px-4 text-[15px]"
-      >
-        <span>
-          <b className="font-serif">60일주 총정리</b>
-          <span className="ml-2 text-sm text-ink-soft">갑자부터 계해까지</span>
-        </span>
-        <span className="text-seal">›</span>
-      </Link>
+
+      <TrustBadges />
+
+      <section aria-label="사주 정보 입력" className="mt-6 rounded-3xl bg-card/80 p-4 gold-frame">
+        <h2 className="mb-4 text-center font-serif text-lg font-bold">내 사주 보기</h2>
+        <SavedSajuShortcut />
+        <BirthForm />
+      </section>
+
+      <TellerIntro />
+
+      <nav aria-label="다른 운세" className="mt-8 grid grid-cols-2 gap-2">
+        {MENU.map((m) => (
+          <Link
+            key={m.href}
+            href={m.href}
+            className="flex min-h-[88px] flex-col justify-between rounded-2xl border border-line bg-card/70 p-3 transition hover:border-seal/60"
+          >
+            <span aria-hidden className="font-serif text-xl text-seal">
+              {m.mark}
+            </span>
+            <span>
+              <b className="block font-serif text-[15px]">{m.title}</b>
+              <span className="text-xs text-ink-soft">{m.sub}</span>
+            </span>
+          </Link>
+        ))}
+      </nav>
+
       <p className="mt-8 text-center text-xs leading-relaxed text-ink-soft">
         입력하신 정보는 저장되지 않으며, 풀이는 재미와 참고용입니다.
       </p>

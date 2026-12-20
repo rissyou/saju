@@ -19,7 +19,7 @@ export default function PayFail() {
       <p role="alert" className="text-[15px] text-ink-soft">
         {message}
       </p>
-      <button type="button" onClick={goBack} className="inline-flex h-12 items-center rounded-xl bg-seal px-6 font-semibold text-white">
+      <button type="button" onClick={goBack} className="inline-flex h-12 items-center rounded-xl bg-seal px-6 font-semibold text-night">
         결과 화면으로 돌아가기
       </button>
     </div>

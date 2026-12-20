@@ -45,7 +45,7 @@ export default function MyTodayFortune() {
   }, []);
 
   if (state.kind === "loading") {
-    return <div className="h-16 animate-pulse rounded-2xl border border-line bg-white" aria-label="내 운세를 불러오는 중" />;
+    return <div className="h-16 animate-pulse rounded-2xl border border-line bg-card" aria-label="내 운세를 불러오는 중" />;
   }
   if (state.kind === "ready") {
     return <FortuneCard heading={`${state.name ? `${state.name}님` : "나"}의 오늘`} fortune={state.fortune} open />;
@@ -58,7 +58,7 @@ export default function MyTodayFortune() {
           ? "내 운세를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."
           : "생년월일을 입력하면 내 일간·일지와 오늘 일진의 관계로 풀이해 드려요."}
       </p>
-      <Link href="/" className="mt-3 flex h-12 items-center justify-center rounded-xl bg-seal font-semibold text-white">
+      <Link href="/" className="mt-3 flex h-12 items-center justify-center rounded-xl bg-seal font-semibold text-night">
         생년월일 입력하기
       </Link>
     </div>

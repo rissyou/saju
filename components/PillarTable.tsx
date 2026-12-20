@@ -19,7 +19,7 @@ function CharCell({ c, highlight }: { c: Character; highlight?: boolean }) {
 
 function EmptyCell() {
   return (
-    <div className="flex aspect-square flex-col items-center justify-center rounded-xl border border-dashed border-line bg-stone-100 text-stone-400">
+    <div className="flex aspect-square flex-col items-center justify-center rounded-xl border border-dashed border-line bg-ink/10 text-ink-soft">
       <span className="font-serif text-2xl leading-none">?</span>
     </div>
   );
@@ -35,7 +35,7 @@ export default function PillarTable({ saju }: { saju: SajuResult }) {
   ];
 
   return (
-    <section aria-labelledby="pillar-title" className="rounded-2xl border border-line bg-white p-4">
+    <section aria-labelledby="pillar-title" className="rounded-2xl border border-line bg-card p-4">
       <h2 id="pillar-title" className="mb-3 font-serif text-lg font-bold">
         사주팔자 원국
       </h2>

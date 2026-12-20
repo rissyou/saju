@@ -83,7 +83,7 @@ function IljuLink({ saju }: { saju: SajuResult }) {
   return (
     <Link
       href={`/ilju/${ilju.slug}`}
-      className="flex min-h-12 items-center justify-between rounded-xl border border-line bg-white px-4 text-[15px]"
+      className="flex min-h-12 items-center justify-between rounded-xl border border-line bg-card px-4 text-[15px]"
     >
       <span>
         내 일주는 <b className="font-serif text-seal">{ilju.hangul}일주</b>
@@ -141,7 +141,7 @@ export default function ResultView() {
         <p role="alert" className="text-seal">
           {state.message}
         </p>
-        <Link href="/" className="inline-flex h-12 items-center rounded-xl bg-seal px-6 font-semibold text-white">
+        <Link href="/" className="inline-flex h-12 items-center rounded-xl bg-seal px-6 font-semibold text-night">
           다시 입력하기
         </Link>
       </div>
@@ -156,7 +156,7 @@ export default function ResultView() {
       <IljuLink saju={saju} />
       <Link
         href="/today"
-        className="flex min-h-12 items-center justify-between rounded-xl border border-line bg-white px-4 text-[15px]"
+        className="flex min-h-12 items-center justify-between rounded-xl border border-line bg-card px-4 text-[15px]"
       >
         <span>
           <b className="font-serif">내 오늘의 운세</b> 보기
@@ -177,7 +177,7 @@ export default function ResultView() {
       <AdSlot placement="resultBottom" />
       <Link
         href="/"
-        className="mt-4 flex h-12 w-full items-center justify-center rounded-xl border border-line bg-white font-semibold text-ink"
+        className="mt-4 flex h-12 w-full items-center justify-center rounded-xl border border-line bg-card font-semibold text-ink"
       >
         다른 사주 보기
       </Link>

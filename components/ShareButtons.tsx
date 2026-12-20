@@ -30,7 +30,7 @@ export default function ShareButtons({ path, text, preview }: { path: string; te
   }
 
   return (
-    <section aria-labelledby="share-title" className="rounded-2xl border border-line bg-white p-4">
+    <section aria-labelledby="share-title" className="rounded-2xl border border-line bg-card p-4">
       <h2 id="share-title" className="font-serif text-lg font-bold">
         결과 공유하기
       </h2>
@@ -41,11 +41,11 @@ export default function ShareButtons({ path, text, preview }: { path: string; te
       </p>
       <div className={`mt-3 grid gap-2 ${canShare ? "grid-cols-2" : "grid-cols-1"}`}>
         {canShare && (
-          <button type="button" onClick={share} className="h-12 rounded-xl bg-seal font-semibold text-white">
+          <button type="button" onClick={share} className="h-12 rounded-xl bg-seal font-semibold text-night">
             공유하기
           </button>
         )}
-        <button type="button" onClick={copy} className="h-12 rounded-xl border border-line bg-white font-semibold text-ink">
+        <button type="button" onClick={copy} className="h-12 rounded-xl border border-line bg-card font-semibold text-ink">
           링크 복사
         </button>
       </div>

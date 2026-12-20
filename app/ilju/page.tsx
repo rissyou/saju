@@ -27,7 +27,7 @@ export default function IljuIndexPage() {
       </p>
       <Link
         href="/"
-        className="mt-4 flex h-12 items-center justify-center rounded-xl bg-seal font-semibold text-white"
+        className="mt-4 flex h-12 items-center justify-center rounded-xl bg-seal font-semibold text-night"
       >
         생년월일로 내 일주 찾기
       </Link>
@@ -48,7 +48,7 @@ export default function IljuIndexPage() {
                   <li key={i.slug}>
                     <Link
                       href={`/ilju/${i.slug}`}
-                      className="flex min-h-16 flex-col items-center justify-center rounded-xl border border-line bg-white py-2 transition hover:border-seal/40"
+                      className="flex min-h-16 flex-col items-center justify-center rounded-xl border border-line bg-card py-2 transition hover:border-seal/40"
                     >
                       <span className="font-serif text-lg font-bold">{i.hanja}</span>
                       <span className="text-xs text-ink-soft">{i.hangul}일주</span>

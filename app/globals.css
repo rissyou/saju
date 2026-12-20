@@ -1,32 +1,64 @@
 @import "tailwindcss";
 
 @theme {
-  /* 바탕 */
-  --color-outer: #e9e3d6;
-  --color-paper: #faf7f0;
-  --color-ink: #2b2621;
-  --color-ink-soft: #6b6259;
-  --color-line: #e2dacb;
-  --color-seal: #a23b2a;
-  --color-seal-dark: #862f21;
+  /* 바탕: 밤하늘 남색 */
+  --color-outer: #050817;
+  --color-paper: #0b1230;
+  --color-card: #121b3f;
+  --color-night: #0b1230;
+  --color-ink: #f1e8d4;
+  --color-ink-soft: #a9a6b8;
+  --color-line: #2b3563;
+  /* 강조: 금색 */
+  --color-seal: #d4af5a;
+  --color-seal-dark: #b8963f;
 
-  /* 오행 */
-  --color-wood: #4f8a5b;
-  --color-fire: #c8553d;
+  /* 오행 (어두운 바탕에서도 구분되도록 밝기 조정) */
+  --color-wood: #5f9d6c;
+  --color-fire: #d4664e;
   --color-earth: #c9a14a;
-  --color-metal: #a9aeb5;
-  --color-water: #2e4057;
+  --color-metal: #b3b8c0;
+  --color-water: #4a6fa5;
 
   --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   --font-serif: "Noto Serif KR", "AppleMyungjo", "Batang", serif;
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 html {
   background: var(--color-outer);
+}
+
+/* 밤하늘: 작은 별 + 은은한 금빛 달무리 (이미지 파일 없이 CSS로만) */
+.night-sky {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(1px 1px at 12% 8%, rgba(255, 244, 214, 0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 4%, rgba(255, 244, 214, 0.55) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 88% 18%, rgba(255, 244, 214, 0.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 33% 22%, rgba(255, 244, 214, 0.45) 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 12%, rgba(255, 244, 214, 0.5) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 6% 30%, rgba(255, 244, 214, 0.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 66% 34%, rgba(255, 244, 214, 0.35) 50%, transparent 51%),
+    radial-gradient(420px 260px at 50% -40px, rgba(212, 175, 90, 0.16), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+/* 금색 글자 그라데이션 */
+.gold-text {
+  background: linear-gradient(180deg, #f3dc9a 0%, #d4af5a 55%, #a8842f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 금색 가는 테두리 카드 */
+.gold-frame {
+  border: 1px solid rgba(212, 175, 90, 0.35);
+  box-shadow: 0 0 0 1px rgba(212, 175, 90, 0.08) inset, 0 8px 30px rgba(0, 0, 0, 0.35);
 }
 
 body {

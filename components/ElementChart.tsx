@@ -8,7 +8,7 @@ export default function ElementChart({ saju }: { saju: SajuResult }) {
   const strong = ELEMENTS.filter((e) => counts[e] >= 3);
 
   return (
-    <section aria-labelledby="element-title" className="rounded-2xl border border-line bg-white p-4">
+    <section aria-labelledby="element-title" className="rounded-2xl border border-line bg-card p-4">
       <div className="mb-3 flex items-baseline justify-between">
         <h2 id="element-title" className="font-serif text-lg font-bold">
           오행 분포
@@ -31,7 +31,7 @@ export default function ElementChart({ saju }: { saju: SajuResult }) {
                   </span>
                 </th>
                 <td>
-                  <div className="h-3 w-full overflow-hidden rounded-full bg-stone-100">
+                  <div className="h-3 w-full overflow-hidden rounded-full bg-ink/10">
                     <div
                       className={`h-full rounded-full ${s.bar} transition-[width] duration-700`}
                       style={{ width: `${ratios[e]}%` }}

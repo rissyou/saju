@@ -39,7 +39,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-white p-4">
+    <section className="rounded-2xl border border-line bg-card p-4">
       <h2 className="mb-2 font-serif text-lg font-bold text-seal">{title}</h2>
       <div className="space-y-2 text-[16px] leading-[1.8] text-ink">{children}</div>
     </section>
@@ -116,12 +116,12 @@ export default async function IljuPage({ params }: PageProps<"/ilju/[slug]">) {
         </div>
       </header>
 
-      <p className="mt-5 rounded-2xl bg-white p-4 text-[16px] leading-[1.8] text-ink shadow-[inset_0_0_0_1px_var(--color-line)]">
+      <p className="mt-5 rounded-2xl bg-card p-4 text-[16px] leading-[1.8] text-ink shadow-[inset_0_0_0_1px_var(--color-line)]">
         {ilju.text.summary}
       </p>
 
       <div className="mt-4 space-y-4">
-        <section aria-labelledby="facts" className="rounded-2xl border border-line bg-white p-4">
+        <section aria-labelledby="facts" className="rounded-2xl border border-line bg-card p-4">
           <h2 id="facts" className="mb-1 font-serif text-lg font-bold">
             {ilju.hangul}일주 구성
           </h2>
@@ -189,7 +189,7 @@ export default async function IljuPage({ params }: PageProps<"/ilju/[slug]">) {
           </p>
           <Link
             href="/"
-            className="mt-4 flex h-14 items-center justify-center rounded-2xl bg-seal text-lg font-bold text-white shadow-md"
+            className="mt-4 flex h-14 items-center justify-center rounded-2xl bg-seal text-lg font-bold text-night shadow-md"
           >
             무료로 내 사주 보기
           </Link>
@@ -205,7 +205,7 @@ export default async function IljuPage({ params }: PageProps<"/ilju/[slug]">) {
               <li key={s.slug}>
                 <Link
                   href={`/ilju/${s.slug}`}
-                  className="flex min-h-14 flex-col items-center justify-center rounded-xl border border-line bg-white py-1.5"
+                  className="flex min-h-14 flex-col items-center justify-center rounded-xl border border-line bg-card py-1.5"
                 >
                   <span className="font-serif font-bold">{s.hanja}</span>
                   <span className="text-[11px] text-ink-soft">{s.hangul}</span>
@@ -216,12 +216,12 @@ export default async function IljuPage({ params }: PageProps<"/ilju/[slug]">) {
         </section>
 
         <nav aria-label="이전·다음 일주" className="grid grid-cols-2 gap-2">
-          <Link href={`/ilju/${prev.slug}`} className="flex min-h-12 items-center rounded-xl border border-line bg-white px-3 text-sm">
+          <Link href={`/ilju/${prev.slug}`} className="flex min-h-12 items-center rounded-xl border border-line bg-card px-3 text-sm">
             ‹ {prev.hangul}일주
           </Link>
           <Link
             href={`/ilju/${next.slug}`}
-            className="flex min-h-12 items-center justify-end rounded-xl border border-line bg-white px-3 text-sm"
+            className="flex min-h-12 items-center justify-end rounded-xl border border-line bg-card px-3 text-sm"
           >
             {next.hangul}일주 ›
           </Link>

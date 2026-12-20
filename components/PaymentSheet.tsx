@@ -75,7 +75,7 @@ export default function PaymentSheet({ subject, onClose }: { subject: PaySubject
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-4">
+    <div className="rounded-2xl border border-line bg-card p-4">
       <div className="mb-2 flex items-center justify-between">
         <p className="font-serif text-lg font-bold">상세 리포트 결제</p>
         <button type="button" onClick={onClose} className="h-11 px-2 text-sm text-ink-soft">
@@ -105,7 +105,7 @@ export default function PaymentSheet({ subject, onClose }: { subject: PaySubject
         type="button"
         onClick={handlePay}
         disabled={!ready || requesting}
-        className="mt-2 h-14 w-full rounded-2xl bg-seal text-lg font-bold text-white shadow-md transition hover:bg-seal-dark disabled:bg-stone-300"
+        className="mt-2 h-14 w-full rounded-2xl bg-seal text-lg font-bold text-night shadow-md transition hover:bg-seal-dark disabled:bg-ink/15 disabled:text-ink-soft"
       >
         {order ? `${order.amount.toLocaleString("ko-KR")}원 결제하기` : "결제하기"}
       </button>

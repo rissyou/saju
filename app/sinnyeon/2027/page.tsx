@@ -33,7 +33,7 @@ export default function Sinnyeon2027Page() {
             <li key={t.slug}>
               <Link
                 href={`/sinnyeon/2027/${t.slug}`}
-                className="flex min-h-20 flex-col justify-center rounded-xl border border-line bg-white px-3 py-2 transition hover:border-seal/40"
+                className="flex min-h-20 flex-col justify-center rounded-xl border border-line bg-card px-3 py-2 transition hover:border-seal/40"
               >
                 <span className="font-serif text-lg font-bold">
                   {t.name}띠 <span className="text-sm text-ink-soft">{t.branchHanja}</span>
@@ -50,10 +50,10 @@ export default function Sinnyeon2027Page() {
         })}
       </ul>
 
-      <p className="mt-6 rounded-xl bg-white p-4 text-sm leading-relaxed text-ink-soft shadow-[inset_0_0_0_1px_var(--color-line)]">
+      <p className="mt-6 rounded-xl bg-card p-4 text-sm leading-relaxed text-ink-soft shadow-[inset_0_0_0_1px_var(--color-line)]">
         띠 운세는 태어난 해의 지지 하나만 본 일반적인 흐름이에요. 같은 띠라도 사주 전체에 따라 한 해의 흐름이 크게 달라요.
       </p>
-      <Link href="/" className="mt-4 flex h-12 items-center justify-center rounded-xl bg-seal font-semibold text-white">
+      <Link href="/" className="mt-4 flex h-12 items-center justify-center rounded-xl bg-seal font-semibold text-night">
         내 사주로 정확히 보기
       </Link>
       <p className="mt-6 text-center text-xs text-ink-soft">신년운세는 재미와 참고용입니다.</p>

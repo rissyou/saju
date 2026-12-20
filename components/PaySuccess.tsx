@@ -70,7 +70,7 @@ export default function PaySuccess() {
         <p role="alert" className="text-seal">
           {error}
         </p>
-        <Link href={RESULT_PATH[loadPayingProduct()]} className="inline-flex h-12 items-center rounded-xl bg-seal px-6 font-semibold text-white">
+        <Link href={RESULT_PATH[loadPayingProduct()]} className="inline-flex h-12 items-center rounded-xl bg-seal px-6 font-semibold text-night">
           결과 화면으로
         </Link>
       </div>

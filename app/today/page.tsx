@@ -67,7 +67,7 @@ function TodaySkeleton() {
   return (
     <div className="mt-6 space-y-2" aria-label="오늘의 운세를 불러오는 중">
       {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="h-16 animate-pulse rounded-2xl border border-line bg-white" />
+        <div key={i} className="h-16 animate-pulse rounded-2xl border border-line bg-card" />
       ))}
     </div>
   );

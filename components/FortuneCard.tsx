@@ -15,7 +15,7 @@ export function Stars({ value }: { value: number }) {
 /** 운세 한 장 (띠별·내 맞춤 공용) */
 export default function FortuneCard({ heading, fortune, open = false }: { heading: string; fortune: Fortune; open?: boolean }) {
   return (
-    <details open={open} className="group rounded-2xl border border-line bg-white px-4">
+    <details open={open} className="group rounded-2xl border border-line bg-card px-4">
       <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 py-3">
         <span className="min-w-0">
           <span className="block font-serif text-lg font-bold">{heading}</span>

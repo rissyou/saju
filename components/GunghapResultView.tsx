@@ -24,7 +24,7 @@ const TONE_STYLE = { good: "bg-wood/10 text-wood", caution: "bg-seal/10 text-sea
 
 function ScoreCard({ result, names }: { result: GunghapResult; names: [string, string] }) {
   return (
-    <section aria-labelledby="score" className="rounded-2xl bg-white p-5 text-center shadow-[inset_0_0_0_1px_var(--color-line)]">
+    <section aria-labelledby="score" className="rounded-2xl bg-card p-5 text-center shadow-[inset_0_0_0_1px_var(--color-line)]">
       <p className="text-sm text-ink-soft">
         {names[0]} ♥ {names[1]}
       </p>
@@ -37,7 +37,7 @@ function ScoreCard({ result, names }: { result: GunghapResult; names: [string, s
       </p>
       <p className="mt-1 text-lg font-semibold">{result.grade}</p>
       <div
-        className="mx-auto mt-3 h-2.5 w-full max-w-64 overflow-hidden rounded-full bg-stone-200"
+        className="mx-auto mt-3 h-2.5 w-full max-w-64 overflow-hidden rounded-full bg-ink/10"
         role="img"
         aria-label={`100점 만점에 ${result.score}점`}
       >
@@ -85,7 +85,7 @@ function RelationList({ title, relations }: { title: string; relations: PairRela
 function Relations({ result, names }: { result: GunghapResult; names: [string, string] }) {
   const named = (s: string) => s.replace(/\bA의/g, `${names[0]}의`).replace(/\bB의/g, `${names[1]}의`);
   return (
-    <section aria-labelledby="rel" className="space-y-4 rounded-2xl border border-line bg-white p-4">
+    <section aria-labelledby="rel" className="space-y-4 rounded-2xl border border-line bg-card p-4">
       <h2 id="rel" className="font-serif text-lg font-bold">
         두 사람의 관계
       </h2>
@@ -169,7 +169,7 @@ export default function GunghapResultView() {
         <p role="alert" className="text-seal">
           {state.message}
         </p>
-        <Link href="/gunghap" className="inline-flex h-12 items-center rounded-xl bg-seal px-6 font-semibold text-white">
+        <Link href="/gunghap" className="inline-flex h-12 items-center rounded-xl bg-seal px-6 font-semibold text-night">
           다시 입력하기
         </Link>
       </div>
@@ -191,7 +191,7 @@ export default function GunghapResultView() {
         preview={`궁합 ${state.result.score}점 · ${state.result.grade}`}
       />
       <Relations result={state.result} names={names} />
-      <details className="rounded-2xl border border-line bg-white px-4">
+      <details className="rounded-2xl border border-line bg-card px-4">
         <summary className="flex min-h-12 cursor-pointer items-center font-semibold">두 사람의 사주팔자 보기</summary>
         <div className="space-y-4 pb-4">
           <p className="text-sm font-semibold">{names[0]}</p>
@@ -208,7 +208,7 @@ export default function GunghapResultView() {
       )}
       <Link
         href="/gunghap"
-        className="mt-4 flex h-12 w-full items-center justify-center rounded-xl border border-line bg-white font-semibold text-ink"
+        className="mt-4 flex h-12 w-full items-center justify-center rounded-xl border border-line bg-card font-semibold text-ink"
       >
         다른 궁합 보기
       </Link>

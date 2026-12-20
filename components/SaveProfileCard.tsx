@@ -20,7 +20,7 @@ export default function SaveProfileCard({ input }: { input: BirthInput }) {
 
   if (!account.loggedIn) {
     return (
-      <div className="rounded-2xl border border-line bg-white p-4 text-center">
+      <div className="rounded-2xl border border-line bg-card p-4 text-center">
         <p className="text-[15px] text-ink">로그인하면 내 사주를 저장해 다른 기기에서도 볼 수 있어요.</p>
         <a
           href={loginHref(pathname)}
@@ -46,7 +46,7 @@ export default function SaveProfileCard({ input }: { input: BirthInput }) {
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-4">
+    <div className="rounded-2xl border border-line bg-card p-4">
       <p className="font-serif text-lg font-bold">{account.profileSavedAt ? "저장된 내 사주를 이 사주로 바꾸기" : "내 사주 저장하기"}</p>
       <label className="mt-2 flex min-h-11 cursor-pointer items-start gap-2 text-sm leading-relaxed text-ink-soft">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-seal" />
@@ -63,7 +63,7 @@ export default function SaveProfileCard({ input }: { input: BirthInput }) {
         type="button"
         onClick={save}
         disabled={!consent || status === "saving"}
-        className="mt-3 h-12 w-full rounded-xl bg-seal font-semibold text-white disabled:bg-stone-300"
+        className="mt-3 h-12 w-full rounded-xl bg-seal font-semibold text-night disabled:bg-ink/15 disabled:text-ink-soft"
       >
         {status === "saving" ? "저장 중…" : "저장하기"}
       </button>

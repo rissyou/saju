@@ -3,7 +3,7 @@ import type { SajuResult } from "@/lib/saju/types";
 export default function DaeunStrip({ saju }: { saju: SajuResult }) {
   const { number, forward, periods } = saju.daeun;
   return (
-    <section aria-labelledby="daeun-title" className="rounded-2xl border border-line bg-white p-4">
+    <section aria-labelledby="daeun-title" className="rounded-2xl border border-line bg-card p-4">
       <div className="mb-3 flex items-baseline justify-between">
         <h2 id="daeun-title" className="font-serif text-lg font-bold">
           대운

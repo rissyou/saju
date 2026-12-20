@@ -34,7 +34,7 @@ const TONE_LABEL = { good: "좋은 관계", caution: "주의", neutral: "참고"
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-white p-4">
+    <section className="rounded-2xl border border-line bg-card p-4">
       <h2 className="mb-2 font-serif text-lg font-bold text-seal">{title}</h2>
       <div className="space-y-2 text-[16px] leading-[1.8] text-ink">{children}</div>
     </section>
@@ -102,7 +102,7 @@ export default async function TtiPage({ params }: PageProps<"/sinnyeon/2027/[tti
         </Section>
 
         {t.relations.length > 0 && (
-          <section aria-labelledby="rel" className="rounded-2xl border border-line bg-white p-4">
+          <section aria-labelledby="rel" className="rounded-2xl border border-line bg-card p-4">
             <h2 id="rel" className="mb-2 font-serif text-lg font-bold">
               {t.name}띠({t.branchHanja})와 {YEAR_INFO.hangul}년({YEAR_INFO.hanja})의 관계
             </h2>
@@ -147,7 +147,7 @@ export default async function TtiPage({ params }: PageProps<"/sinnyeon/2027/[tti
           </ol>
         </section>
 
-        <section aria-labelledby="years" className="rounded-2xl border border-line bg-white p-4">
+        <section aria-labelledby="years" className="rounded-2xl border border-line bg-card p-4">
           <h2 id="years" className="mb-2 font-serif text-lg font-bold">
             {t.name}띠 출생연도
           </h2>
@@ -165,7 +165,7 @@ export default async function TtiPage({ params }: PageProps<"/sinnyeon/2027/[tti
           </p>
           <Link
             href="/"
-            className="mt-4 flex h-14 items-center justify-center rounded-2xl bg-seal text-lg font-bold text-white shadow-md"
+            className="mt-4 flex h-14 items-center justify-center rounded-2xl bg-seal text-lg font-bold text-night shadow-md"
           >
             무료로 내 사주 보기
           </Link>
@@ -180,7 +180,7 @@ export default async function TtiPage({ params }: PageProps<"/sinnyeon/2027/[tti
               <li key={o.slug}>
                 <Link
                   href={`/sinnyeon/2027/${o.slug}`}
-                  className="flex min-h-12 items-center justify-center rounded-xl border border-line bg-white text-sm"
+                  className="flex min-h-12 items-center justify-center rounded-xl border border-line bg-card text-sm"
                 >
                   {o.name}띠
                 </Link>

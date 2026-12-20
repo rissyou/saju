@@ -31,14 +31,14 @@ export default function LuckyItems({ saju }: { saju: SajuResult }) {
         </p>
         {/* 쿠팡 파트너스 고지: 링크보다 먼저, 잘 보이는 위치에 표시 */}
         {hasAnyLink && (
-          <p className="mt-2 rounded-lg bg-stone-100 px-3 py-2 text-xs leading-relaxed text-ink-soft">{COUPANG_DISCLOSURE}</p>
+          <p className="mt-2 rounded-lg bg-ink/10 px-3 py-2 text-xs leading-relaxed text-ink-soft">{COUPANG_DISCLOSURE}</p>
         )}
       </div>
 
       {groups.map(({ element, guide, items }) => {
         const s = ELEMENT_STYLE[element];
         return (
-          <div key={element} className="rounded-2xl border border-line bg-white p-4">
+          <div key={element} className="rounded-2xl border border-line bg-card p-4">
             <div className="flex items-center gap-3">
               <span
                 className={`flex size-11 shrink-0 items-center justify-center rounded-xl font-serif text-xl font-bold ${s.bg} ${s.text}`}
@@ -71,7 +71,7 @@ export default function LuckyItems({ saju }: { saju: SajuResult }) {
                           src={item.imageUrl}
                           alt=""
                           loading="lazy"
-                          className="size-14 shrink-0 rounded-lg bg-white object-cover"
+                          className="size-14 shrink-0 rounded-lg bg-card object-cover"
                         />
                       ) : (
                         <span className={`flex size-14 shrink-0 items-center justify-center rounded-lg ${s.bg} ${s.text} opacity-80`}>
