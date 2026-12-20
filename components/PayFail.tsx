@@ -1,10 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { loadPayingProduct } from "@/lib/clientStore";
 
 export default function PayFail() {
   const params = useSearchParams();
+  const router = useRouter();
+  // 결제를 시작한 화면(사주 또는 궁합 결과)으로 돌아간다
+  const goBack = () => router.replace(loadPayingProduct() === "gunghap" ? "/gunghap/result" : "/result");
   const code = params.get("code");
   // 사용자가 결제창을 닫은 경우
   const canceled = code === "PAY_PROCESS_CANCELED" || code === "USER_CANCEL";
@@ -16,9 +19,9 @@ export default function PayFail() {
       <p role="alert" className="text-[15px] text-ink-soft">
         {message}
       </p>
-      <Link href="/result" className="inline-flex h-12 items-center rounded-xl bg-seal px-6 font-semibold text-white">
+      <button type="button" onClick={goBack} className="inline-flex h-12 items-center rounded-xl bg-seal px-6 font-semibold text-white">
         결과 화면으로 돌아가기
-      </Link>
+      </button>
     </div>
   );
 }

@@ -21,6 +21,8 @@ export const AD_SLOTS = {
   iljuMiddle: "",
   /** 띠별 신년운세 페이지: 재물운 아래 */
   sinnyeonMiddle: "",
+  /** 궁합 결과 화면: 관계 분석 아래, AI 풀이 위 */
+  gunghapMiddle: "",
 } as const;
 
 export type AdPlacement = keyof typeof AD_SLOTS;

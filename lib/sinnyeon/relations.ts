@@ -38,21 +38,29 @@ export function samjaeOf(tti: number, yearBranch: number): SamjaePhase | null {
   return offset < 3 ? (["들삼재", "눌삼재", "날삼재"] as const)[offset] : null;
 }
 
-export function relationsOf(tti: number, yearBranch: number): Relation[] {
-  const result: Relation[] = [];
-  if (tti === yearBranch) {
-    result.push("본명년");
-    if (SELF_HYEONG.has(tti)) result.push("형");
-  } else {
-    if (SAMHAP.some((g) => g.includes(tti) && g.includes(yearBranch))) result.push("삼합");
-    if (pairHas(YUKHAP, tti, yearBranch)) result.push("육합");
-    if (BANGHAP.some((g) => g.includes(tti) && g.includes(yearBranch))) result.push("방합");
-    if ((tti - yearBranch + 12) % 12 === 6) result.push("충");
-    if (pairHas(HYEONG, tti, yearBranch)) result.push("형");
-    if (pairHas(PA, tti, yearBranch)) result.push("파");
-    if (pairHas(HAE, tti, yearBranch)) result.push("해");
-    if (pairHas(WONJIN, tti, yearBranch)) result.push("원진");
+/** 두 지지 사이의 관계 (궁합·신년운세 공용). 같은 지지면 자형(辰午酉亥)만 본다. */
+export type PairRelation = Exclude<Relation, "본명년" | "삼재">;
+
+export function branchRelations(a: number, b: number): PairRelation[] {
+  const result: PairRelation[] = [];
+  if (a === b) {
+    if (SELF_HYEONG.has(a)) result.push("형");
+    return result;
   }
+  if (SAMHAP.some((g) => g.includes(a) && g.includes(b))) result.push("삼합");
+  if (pairHas(YUKHAP, a, b)) result.push("육합");
+  if (BANGHAP.some((g) => g.includes(a) && g.includes(b))) result.push("방합");
+  if ((a - b + 12) % 12 === 6) result.push("충");
+  if (pairHas(HYEONG, a, b)) result.push("형");
+  if (pairHas(PA, a, b)) result.push("파");
+  if (pairHas(HAE, a, b)) result.push("해");
+  if (pairHas(WONJIN, a, b)) result.push("원진");
+  return result;
+}
+
+export function relationsOf(tti: number, yearBranch: number): Relation[] {
+  const result: Relation[] = tti === yearBranch ? ["본명년"] : [];
+  result.push(...branchRelations(tti, yearBranch));
   if (samjaeOf(tti, yearBranch)) result.push("삼재");
   return result;
 }

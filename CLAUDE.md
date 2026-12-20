@@ -38,12 +38,16 @@ app/
   api/
     saju/route.ts          # 만세력 계산 API
     report/route.ts        # AI 리포트 생성 API (스트리밍, tier=free|paid)
+    gunghap/route.ts       # 궁합 계산 API, gunghap/report: AI 궁합 풀이 (스트리밍)
     pay/order/route.ts     # 서명된 주문번호 발급
     pay/confirm/route.ts   # 금액·주문 검증 → 토스 승인 → 열람권 발급
 components/                # UI 컴포넌트 (클라이언트/서버 구분 명확히)
 lib/
   clientStore.ts           # 브라우저 저장소 (입력·리포트 캐시: sessionStorage, 열람권: localStorage)
   site.ts                  # 사업자 정보 (푸터 표시)
+  prices.ts                # 상세 리포트 가격 (사주·궁합) — 가격은 여기서만 바꾼다
+  paySubject.ts            # 결제 대상(사주 1인 / 궁합 2인) 검증·정규화
+  gunghap/                 # 궁합 계산 (일간·일지·띠 합충, 오행 보완, 점수) — 순수 함수
   saju/                    # 만세력 계산 — 순수 함수만
     constants.ts           # 천간·지지·오행 표, 십신 계산, 출생지 경도
     correctTime.ts         # 표준시 변천·서머타임·경도(지방평균시) 보정
@@ -104,9 +108,11 @@ tests/                     # Vitest 테스트 (saju 골든 테스트 포함)
 
 ## 6-1. 결제 규칙
 
-- 가격은 서버(`lib/pay/config.ts`의 `REPORT_PRICE`)가 기준이다. 클라이언트·리다이렉트 URL의 금액은 대조용으로만 쓴다.
+- 가격은 `lib/prices.ts`의 `PRODUCTS` 한 곳에서만 관리한다(사주·궁합). 화면 문구도 이 값을 쓰고, 다른 파일에 금액을 직접 쓰지 않는다.
+- 결제 승인 시 서버가 그 상품의 `PRODUCTS` 가격과 대조한다. 클라이언트·리다이렉트 URL의 금액은 대조용으로만 쓴다.
+- 주문번호·열람권은 결제 대상(`lib/paySubject.ts`: 한 사람 사주 또는 두 사람 궁합)에 묶는다. 사주 열람권으로 궁합을, 궁합 열람권으로 사주를 열 수 없어야 한다.
 - 결제 승인 전에 **금액 일치**와 **주문번호 서명이 해당 사주 입력과 일치하는지**를 반드시 확인한다.
-- 유료 섹션은 `/api/report`가 **열람권 서명·만료·사주 일치**를 검증한 뒤에만 생성한다. 클라이언트 상태만으로 잠금을 풀지 않는다.
+- 유료 섹션은 `/api/report`·`/api/gunghap/report`가 **열람권 서명·만료·사주 일치**를 검증한 뒤에만 생성한다. 클라이언트 상태만으로 잠금을 풀지 않는다.
 - 결제 로직을 바꾸면 `tests/pay.test.ts`를 함께 갱신하고 통과시킨다. 테스트에서 토스 API는 `fetch` 모킹으로만 다룬다.
 
 ## 7. UI 규칙 (모바일 우선)

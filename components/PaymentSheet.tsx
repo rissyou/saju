@@ -3,7 +3,8 @@
 import { ANONYMOUS, loadTossPayments, type TossPaymentsWidgets } from "@tosspayments/tosspayments-sdk";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { BirthInput } from "@/lib/saju/types";
+import { savePayingProduct } from "@/lib/clientStore";
+import type { PaySubject } from "@/lib/paySubject";
 
 interface Order {
   orderId: string;
@@ -13,7 +14,7 @@ interface Order {
 }
 
 /** 토스페이먼츠 결제위젯. 결제 성공 시 /pay/success, 실패 시 /pay/fail 로 이동한다. */
-export default function PaymentSheet({ input, onClose }: { input: BirthInput; onClose: () => void }) {
+export default function PaymentSheet({ subject, onClose }: { subject: PaySubject; onClose: () => void }) {
   const widgetsRef = useRef<TossPaymentsWidgets | null>(null);
   const [order, setOrder] = useState<Order | null>(null);
   const [ready, setReady] = useState(false);
@@ -27,7 +28,7 @@ export default function PaymentSheet({ input, onClose }: { input: BirthInput; on
         const res = await fetch("/api/pay/order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(input),
+          body: JSON.stringify(subject),
         });
         const data = (await res.json()) as Order & { error?: string };
         if (!res.ok) throw new Error(data.error ?? "결제를 준비하지 못했습니다.");
@@ -51,13 +52,15 @@ export default function PaymentSheet({ input, onClose }: { input: BirthInput; on
     return () => {
       cancelled = true;
     };
-  }, [input]);
+  }, [subject]);
 
   async function handlePay() {
     if (!widgetsRef.current || !order) return;
     setRequesting(true);
     setError(null);
     try {
+      // 결제 성공 화면에서 어떤 상품의 열람권인지 알 수 있도록 남겨 둔다
+      savePayingProduct(subject.product);
       await widgetsRef.current.requestPayment({
         orderId: order.orderId,
         orderName: order.orderName,

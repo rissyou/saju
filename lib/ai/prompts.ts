@@ -1,5 +1,6 @@
 import "server-only";
-import type { Pillar, SajuResult } from "@/lib/saju/types";
+import type { GunghapResult } from "@/lib/gunghap";
+import type { Gender, Pillar, SajuResult } from "@/lib/saju/types";
 
 export type ReportTier = "free" | "paid";
 
@@ -78,4 +79,87 @@ ${elementLine}
 
 [대운] 대운수 ${daeun.number}, ${daeun.forward ? "순행" : "역행"}
 ${daeunLine}`;
+}
+
+/* ───────────── 궁합 ───────────── */
+
+/** 무료: 총평·끌리는 점 / 유료(상세 리포트): 연애 스타일·갈등·결혼과 장래·관계 조언 */
+export const GUNGHAP_SECTIONS: Record<ReportTier, readonly string[]> = {
+  free: ["궁합 총평", "서로에게 끌리는 점"],
+  paid: ["연애 스타일", "갈등 포인트와 대화법", "결혼과 장래", "관계를 위한 조언"],
+};
+
+const GUNGHAP_GUIDES: Record<string, string> = {
+  "궁합 총평": "제공된 궁합 점수와 관계(일간·일지·띠·오행 보완)를 종합한 두 사람 관계의 큰 그림.",
+  "서로에게 끌리는 점": "각자가 상대에게서 느끼는 매력과 서로 보완해 주는 부분.",
+  "연애 스타일": "두 사람 각자의 애정 표현 방식과 함께 있을 때의 분위기.",
+  "갈등 포인트와 대화법": "충·형·원진이나 상극처럼 부딪히기 쉬운 지점과, 그때 쓸 수 있는 구체적인 대화 방법.",
+  "결혼과 장래": "함께 생활할 때의 역할 분담, 돈 관리, 생활 리듬에서 맞는 점과 조율할 점.",
+  "관계를 위한 조언": "관계를 오래 좋게 유지하기 위해 각자 실천할 수 있는 습관 (부족한 오행 보완 포함).",
+};
+
+export interface GunghapPerson {
+  saju: SajuResult;
+  gender: Gender;
+}
+
+export function buildGunghapSystemPrompt(tier: ReportTier): string {
+  const sections = GUNGHAP_SECTIONS[tier];
+  return `너는 30년 경력의 명리학 전문가로, 두 사람의 사주 궁합을 풀이한다.
+오행의 생극제화와 일간·일지의 합충을 근거로 ${sections.join(", ")}을(를) 작성한다.
+듣기 좋은 말보다 구체적이고 현실적인 조언 위주로 쓴다.
+
+[분석 원칙]
+- 사용자 메시지로 주어진 두 사주 데이터와 [궁합 계산 결과]만 근거로 삼는다.
+- 데이터에 없는 간지, 신살, 합충 관계를 새로 만들어내지 않는다. 궁합 점수를 바꾸거나 새 점수를 매기지 않는다.
+- 두 사람은 "A님", "B님"으로 부른다.
+- 좋은 관계와 주의할 관계를 균형 있게 다루고, 주의할 점은 극복 방법과 함께 쓴다.
+- 시주가 없는 사람이 있으면 그 사실을 첫 섹션에서 한 번만 짧게 밝힌다.
+${tier === "paid" ? "- 궁합 총평과 끌리는 점은 이미 따로 제공되었다. 그 내용을 반복하지 말고 바로 각 섹션 주제로 들어간다.\n" : ""}
+[작성 형식]
+- 정확히 아래 제목을 이 순서대로 쓴다. 제목 줄은 "## 제목" 형식이다.
+${sections.map((s) => `  ## ${s}  — ${GUNGHAP_GUIDES[s]}`).join("\n")}
+- 제목 줄에는 제목만 쓴다. (위의 설명은 쓰지 않는다)
+- 각 섹션은 근거(어떤 관계·오행 때문인지) → 해석 → 실천할 수 있는 조언 순서로 4~6문장을 쓴다.
+- 따뜻하지만 단정적이지 않은 존댓말을 쓴다. 한자 용어는 처음 나올 때 쉬운 설명을 함께 쓴다.
+- 마크다운은 "## 제목"만 쓰고, 목록·굵은 글씨·표는 쓰지 않는다.
+
+[금지]
+- "헤어진다", "이혼한다", "결혼하면 안 된다"처럼 관계의 결말을 단정하거나 공포를 조장하지 않는다.
+- 성별·나이에 대한 고정관념으로 역할을 정하지 않는다.
+- 질병 진단, 법률 판단, 투자 추천을 하지 않는다. 궁합 해석은 참고용이라는 전제를 지킨다.`;
+}
+
+function personBlock(label: "A" | "B", p: GunghapPerson): string {
+  const { pillars, elements, dayMaster } = p.saju;
+  const elementLine = (Object.keys(elements.counts) as (keyof typeof elements.counts)[])
+    .map((e) => `${e} ${elements.counts[e]}`)
+    .join(", ");
+  return `[${label}님] ${p.gender === "M" ? "남성" : "여성"}, 일간 ${dayMaster.hangul}${dayMaster.element}(${dayMaster.hanja})
+${pillarLine("년주", pillars.year)}
+${pillarLine("월주", pillars.month)}
+${pillarLine("일주", pillars.day)}
+${pillarLine("시주", pillars.hour)}
+오행: ${elementLine}`;
+}
+
+/** 궁합 사용자 메시지. 이름·생년월일 원문은 넣지 않는다. */
+export function buildGunghapUserMessage(people: [GunghapPerson, GunghapPerson], r: GunghapResult): string {
+  const rel = (list: string[]) => (list.length ? list.join(", ") : "특별한 합충 없음");
+  const fill = (who: string, f: GunghapResult["a"]) =>
+    `${who}님에게 부족한 오행: ${f.weak.join("·")} → 상대가 채워 주는 오행: ${f.coveredByPartner.length ? f.coveredByPartner.join("·") : "없음"}`;
+  return `다음 두 사람의 궁합을 풀이해 주세요.
+
+${personBlock("A", people[0])}
+
+${personBlock("B", people[1])}
+
+[궁합 계산 결과]
+궁합 점수: ${r.score}점 (${r.grade})
+일간 관계: ${r.stem.relation} — ${r.stem.detail}
+일지(배우자 자리) 관계: ${rel(r.dayBranch)}
+띠(년지) 관계: ${rel(r.yearBranch)}
+B님의 일간은 A님에게 ${r.a.partnerTenGod}, A님의 일간은 B님에게 ${r.b.partnerTenGod}
+${fill("A", r.a)}
+${fill("B", r.b)}`;
 }

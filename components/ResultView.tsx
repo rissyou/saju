@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BIRTH_PLACES } from "@/lib/saju/constants";
 import type { BirthInput, SajuResult } from "@/lib/saju/types";
 import { loadInput } from "@/lib/clientStore";
@@ -12,7 +12,22 @@ import DaeunStrip from "./DaeunStrip";
 import ElementChart from "./ElementChart";
 import LuckyItems from "./LuckyItems";
 import PillarTable from "./PillarTable";
-import ReportStream from "./ReportStream";
+import ReportStream, { type ReportConfig } from "./ReportStream";
+
+const SAJU_PAID_SECTIONS = ["재물운", "연애운", "직업과 적성", "개운법"];
+
+function SajuReport({ input }: { input: BirthInput }) {
+  const config = useMemo<ReportConfig>(
+    () => ({
+      subject: { product: "saju", input },
+      title: "AI 사주 풀이",
+      freeLoadingLabel: "명리 전문가가 사주를 살펴보고 있어요…",
+      paidSections: SAJU_PAID_SECTIONS,
+    }),
+    [input],
+  );
+  return <ReportStream config={config} />;
+}
 
 type State =
   | { kind: "loading" }
@@ -128,7 +143,7 @@ export default function ResultView() {
       <DaeunStrip saju={saju} />
       <AdSlot placement="resultMiddle" />
       <div className="pt-4">
-        <ReportStream input={input} />
+        <SajuReport input={input} />
       </div>
       <div className="pt-4">
         <LuckyItems saju={saju} />

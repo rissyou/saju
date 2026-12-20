@@ -4,12 +4,16 @@
  * - 리포트 텍스트: sessionStorage (결제 후 돌아왔을 때 무료 풀이를 다시 생성하지 않기 위함)
  * - 열람권: localStorage (30일 동안 다시 열람 가능). 키는 입력의 SHA-256 해시로, 생년월일 원문은 저장하지 않는다.
  */
+import { parsePair } from "@/lib/paySubject";
+import type { Product } from "@/lib/prices";
 import { canonicalInput } from "@/lib/saju/canonical";
 import type { BirthInput } from "@/lib/saju/types";
 import { parseBirthInput } from "@/lib/saju/validate";
 
 const INPUT_KEY = "saju:input";
-const REPORT_KEY = "saju:report";
+const PAIR_KEY = "saju:gunghapInputs";
+const PENDING_PRODUCT_KEY = "saju:payingProduct";
+const REPORT_KEYS: Record<Product, string> = { saju: "saju:report", gunghap: "saju:gunghapReport" };
 const UNLOCKS_KEY = "saju:unlocks";
 
 export type Tier = "free" | "paid";
@@ -29,29 +33,59 @@ export function loadInput(): BirthInput | null {
   }
 }
 
+export function savePair(inputs: [BirthInput, BirthInput]): void {
+  sessionStorage.setItem(PAIR_KEY, JSON.stringify(inputs));
+}
+
+export function loadPair(): [BirthInput, BirthInput] | null {
+  try {
+    const raw = sessionStorage.getItem(PAIR_KEY);
+    if (!raw) return null;
+    const parsed = parsePair(JSON.parse(raw));
+    return parsed.ok ? parsed.inputs : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 결제창으로 떠나기 전에 어떤 상품을 결제하는지 남긴다 (결제 성공 화면에서 사용) */
+export function savePayingProduct(product: Product): void {
+  sessionStorage.setItem(PENDING_PRODUCT_KEY, product);
+}
+
+export function loadPayingProduct(): Product {
+  return sessionStorage.getItem(PENDING_PRODUCT_KEY) === "gunghap" ? "gunghap" : "saju";
+}
+
 /** 같은 사주인지 판별하는 로컬 키 */
-export async function inputKey(input: BirthInput): Promise<string> {
-  const bytes = new TextEncoder().encode(canonicalInput(input));
+export function inputKey(input: BirthInput): Promise<string> {
+  return subjectKey(canonicalInput(input));
+}
+
+/** 결제 대상(정규화 문자열)의 로컬 키. 생년월일 원문 대신 SHA-256 해시를 쓴다. */
+export async function subjectKey(canonical: string): Promise<string> {
+  const bytes = new TextEncoder().encode(canonical);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 type ReportCache = Record<string, Partial<Record<Tier, string>>>;
 
-export function getCachedReport(key: string, tier: Tier): string | null {
+export function getCachedReport(product: Product, key: string, tier: Tier): string | null {
   try {
-    const cache = JSON.parse(sessionStorage.getItem(REPORT_KEY) ?? "{}") as ReportCache;
+    const cache = JSON.parse(sessionStorage.getItem(REPORT_KEYS[product]) ?? "{}") as ReportCache;
     return cache[key]?.[tier] ?? null;
   } catch {
     return null;
   }
 }
 
-export function setCachedReport(key: string, tier: Tier, text: string): void {
+export function setCachedReport(product: Product, key: string, tier: Tier, text: string): void {
   try {
-    const cache = JSON.parse(sessionStorage.getItem(REPORT_KEY) ?? "{}") as ReportCache;
-    // 최근 사주 하나만 보관
-    sessionStorage.setItem(REPORT_KEY, JSON.stringify({ [key]: { ...cache[key], [tier]: text } }));
+    const store = REPORT_KEYS[product];
+    const cache = JSON.parse(sessionStorage.getItem(store) ?? "{}") as ReportCache;
+    // 상품별로 최근 것 하나만 보관
+    sessionStorage.setItem(store, JSON.stringify({ [key]: { ...cache[key], [tier]: text } }));
   } catch {
     /* 저장 실패는 무시 (다음에 다시 생성) */
   }

@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import {
   getCachedReport,
   getUnlockToken,
-  inputKey,
   removeUnlockToken,
   setCachedReport,
+  subjectKey,
   type Tier,
 } from "@/lib/clientStore";
-import type { BirthInput } from "@/lib/saju/types";
+import { subjectCanonical, type PaySubject } from "@/lib/paySubject";
+import { priceLabel } from "@/lib/prices";
 import PaymentSheet from "./PaymentSheet";
 
 type Status = "loading" | "streaming" | "done" | "error" | "locked";
@@ -19,8 +20,23 @@ interface Section {
   paragraphs: string[];
 }
 
-const PRICE_LABEL = "3,900원";
-const PAID_SECTIONS = ["재물운", "연애운", "직업과 적성", "개운법"];
+/** 화면마다 다른 부분 (사주 / 궁합) */
+export interface ReportConfig {
+  subject: PaySubject;
+  title: string;
+  freeLoadingLabel: string;
+  paidSections: readonly string[];
+  /** 화면 표시 전 텍스트 변환 (예: "A님" → 입력한 이름) */
+  display?: (text: string) => string;
+}
+
+const ENDPOINTS = { saju: "/api/report", gunghap: "/api/gunghap/report" } as const;
+
+function requestBody(subject: PaySubject, tier: Tier, unlockToken: string | null) {
+  return subject.product === "gunghap"
+    ? { inputs: subject.inputs, tier, unlockToken }
+    : { input: subject.input, tier, unlockToken };
+}
 
 /** "## 제목" 줄을 기준으로 섹션을 나눈다. 마크다운 HTML 변환 없이 텍스트로만 렌더링한다. */
 function toSections(text: string): Section[] {
@@ -39,7 +55,7 @@ function toSections(text: string): Section[] {
   return sections;
 }
 
-function useReportStream(input: BirthInput, cacheKey: string, tier: Tier, unlockToken: string | null) {
+function useReportStream(subject: PaySubject, cacheKey: string, tier: Tier, unlockToken: string | null) {
   const [text, setText] = useState("");
   const [status, setStatus] = useState<Status>("loading");
 
@@ -47,17 +63,17 @@ function useReportStream(input: BirthInput, cacheKey: string, tier: Tier, unlock
     const controller = new AbortController();
 
     (async () => {
-      const cached = getCachedReport(cacheKey, tier);
+      const cached = getCachedReport(subject.product, cacheKey, tier);
       if (cached) {
         setText(cached);
         setStatus("done");
         return;
       }
       try {
-        const res = await fetch("/api/report", {
+        const res = await fetch(ENDPOINTS[subject.product], {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ input, tier, unlockToken }),
+          body: JSON.stringify(requestBody(subject, tier, unlockToken)),
           signal: controller.signal,
         });
         if (res.status === 402 || res.status === 403) {
@@ -76,7 +92,7 @@ function useReportStream(input: BirthInput, cacheKey: string, tier: Tier, unlock
           full += decoder.decode(value, { stream: true });
           setText(full);
         }
-        setCachedReport(cacheKey, tier, full);
+        setCachedReport(subject.product, cacheKey, tier, full);
         setStatus("done");
       } catch {
         if (!controller.signal.aborted) setStatus("error");
@@ -84,7 +100,7 @@ function useReportStream(input: BirthInput, cacheKey: string, tier: Tier, unlock
     })();
 
     return () => controller.abort();
-  }, [input, cacheKey, tier, unlockToken]);
+  }, [subject, cacheKey, tier, unlockToken]);
 
   return { text, status };
 }
@@ -136,28 +152,29 @@ function RetryBox({ onRetry }: { onRetry: () => void }) {
 }
 
 function ReportPart({
-  input,
+  config,
   cacheKey,
   tier,
   unlockToken,
   onRetry,
   onLocked,
 }: {
-  input: BirthInput;
+  config: ReportConfig;
   cacheKey: string;
   tier: Tier;
   unlockToken: string | null;
   onRetry: () => void;
   onLocked?: () => void;
 }) {
-  const { text, status } = useReportStream(input, cacheKey, tier, unlockToken);
+  const { text: raw, status } = useReportStream(config.subject, cacheKey, tier, unlockToken);
+  const text = config.display ? config.display(raw) : raw;
 
   useEffect(() => {
     if (status === "locked") onLocked?.();
   }, [status, onLocked]);
 
   if (status === "loading") {
-    return <LoadingSkeleton label={tier === "paid" ? "상세 리포트를 작성하고 있어요…" : "명리 전문가가 사주를 살펴보고 있어요…"} />;
+    return <LoadingSkeleton label={tier === "paid" ? "상세 리포트를 작성하고 있어요…" : config.freeLoadingLabel} />;
   }
   return (
     <div aria-live="polite" aria-busy={status === "streaming"} className="space-y-4">
@@ -167,17 +184,17 @@ function ReportPart({
   );
 }
 
-function LockedPreview({ onUnlock }: { onUnlock: () => void }) {
+function LockedPreview({ config, onUnlock }: { config: ReportConfig; onUnlock: () => void }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-line bg-white">
       {/* 흐림 처리된 미리보기 (실제 내용 아님) */}
       <div aria-hidden className="pointer-events-none space-y-5 p-4 blur-[6px] select-none">
-        {PAID_SECTIONS.map((title) => (
+        {config.paidSections.map((title) => (
           <div key={title}>
             <p className="mb-2 font-serif text-lg font-bold text-seal">{title}</p>
             <p className="text-[16px] leading-[1.8] text-ink">
-              당신의 사주에서 이 부분은 오행의 균형과 일간의 힘을 바탕으로 자세히 풀어 드립니다. 구체적인 시기와 실천 방법까지 함께
-              안내해 드려요.
+              오행의 균형과 합충 관계를 바탕으로 이 부분을 자세히 풀어 드립니다. 구체적인 상황과 실천 방법까지 함께 안내해
+              드려요.
             </p>
           </div>
         ))}
@@ -185,16 +202,16 @@ function LockedPreview({ onUnlock }: { onUnlock: () => void }) {
       <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-white/30 via-white/80 to-white px-6 text-center">
         <p className="font-serif text-xl font-bold">상세 리포트</p>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-          {PAID_SECTIONS.join(" · ")}
+          {config.paidSections.join(" · ")}
           <br />
-          4가지 풀이를 더 받아 보세요.
+          {config.paidSections.length}가지 풀이를 더 받아 보세요.
         </p>
         <button
           type="button"
           onClick={onUnlock}
           className="mt-5 h-14 w-full rounded-2xl bg-seal text-lg font-bold text-white shadow-md transition hover:bg-seal-dark active:scale-[0.99]"
         >
-          {PRICE_LABEL} 결제하고 전체 보기
+          {priceLabel(config.subject.product)} 결제하고 전체 보기
         </button>
         <p className="mt-2 text-xs text-ink-soft">결제 후 30일 동안 이 기기에서 다시 볼 수 있어요.</p>
       </div>
@@ -202,7 +219,8 @@ function LockedPreview({ onUnlock }: { onUnlock: () => void }) {
   );
 }
 
-export default function ReportStream({ input }: { input: BirthInput }) {
+export default function ReportStream({ config }: { config: ReportConfig }) {
+  const { subject } = config;
   const [cacheKey, setCacheKey] = useState<string | null>(null);
   const [unlockToken, setUnlockToken] = useState<string | null>(null);
   const [freeAttempt, setFreeAttempt] = useState(0);
@@ -211,7 +229,7 @@ export default function ReportStream({ input }: { input: BirthInput }) {
 
   useEffect(() => {
     let active = true;
-    inputKey(input).then((key) => {
+    subjectKey(subjectCanonical(subject)).then((key) => {
       if (!active) return;
       setCacheKey(key);
       setUnlockToken(getUnlockToken(key));
@@ -219,19 +237,19 @@ export default function ReportStream({ input }: { input: BirthInput }) {
     return () => {
       active = false;
     };
-  }, [input]);
+  }, [subject]);
 
   if (!cacheKey) return <LoadingSkeleton label="풀이를 준비하고 있어요…" />;
 
   return (
     <section aria-labelledby="report-title" className="space-y-3">
       <h2 id="report-title" className="font-serif text-xl font-bold">
-        AI 사주 풀이
+        {config.title}
       </h2>
 
       <ReportPart
         key={`free-${freeAttempt}`}
-        input={input}
+        config={config}
         cacheKey={cacheKey}
         tier="free"
         unlockToken={null}
@@ -241,7 +259,7 @@ export default function ReportStream({ input }: { input: BirthInput }) {
       {unlockToken ? (
         <ReportPart
           key={`paid-${paidAttempt}`}
-          input={input}
+          config={config}
           cacheKey={cacheKey}
           tier="paid"
           unlockToken={unlockToken}
@@ -253,9 +271,9 @@ export default function ReportStream({ input }: { input: BirthInput }) {
           }}
         />
       ) : paying ? (
-        <PaymentSheet input={input} onClose={() => setPaying(false)} />
+        <PaymentSheet subject={subject} onClose={() => setPaying(false)} />
       ) : (
-        <LockedPreview onUnlock={() => setPaying(true)} />
+        <LockedPreview config={config} onUnlock={() => setPaying(true)} />
       )}
     </section>
   );

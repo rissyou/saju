@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { priceLabel } from "@/lib/prices";
 import PolicyPage from "@/components/PolicyPage";
 import { BUSINESS } from "@/lib/site";
 
@@ -10,7 +11,7 @@ export default function RefundPage() {
     <PolicyPage title="환불정책">
       <section>
         <h2>1. 상품 안내</h2>
-        <p>상세 리포트(3,900원)는 결제 즉시 AI가 생성해 화면으로 제공하는 디지털 콘텐츠입니다.</p>
+        <p>상세 리포트(사주 {priceLabel("saju")}, 궁합 {priceLabel("gunghap")})는 결제 즉시 AI가 생성해 화면으로 제공하는 디지털 콘텐츠입니다.</p>
       </section>
       <section>
         <h2>2. 환불이 가능한 경우</h2>

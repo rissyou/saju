@@ -127,3 +127,45 @@ describe("토스 결제 승인", () => {
     expect(await confirmPayment(params)).toEqual({ ok: false, code: "REJECT_CARD_COMPANY", message: "카드사 거절" });
   });
 });
+
+describe("결제 대상 (사주·궁합)", async () => {
+  const { subjectHash } = await import("@/lib/pay/token");
+  const { parsePaySubject, subjectCanonical } = await import("@/lib/paySubject");
+  const { canonicalInput, canonicalPair } = await import("@/lib/saju/canonical");
+  const { PRODUCTS, priceLabel } = await import("@/lib/prices");
+  const now = 1_800_000_000_000;
+
+  it("가격은 한 곳(lib/prices.ts)에서 관리: 사주·궁합 9,900원", () => {
+    expect(PRODUCTS.saju.price).toBe(9900);
+    expect(PRODUCTS.gunghap.price).toBe(9900);
+    expect(priceLabel("gunghap")).toBe("9,900원");
+  });
+  it("사주 해시는 기존 열람권과 같은 값 (이미 결제한 열람권 유지)", () => {
+    expect(subjectHash(SECRET, canonicalInput(input))).toBe(inputHash(SECRET, input));
+    expect(subjectCanonical({ product: "saju", input })).toBe(canonicalInput(input));
+  });
+  it("궁합은 두 사람 순서를 바꿔도 같은 대상", () => {
+    expect(canonicalPair(input, other)).toBe(canonicalPair(other, input));
+    expect(canonicalPair({ ...input, name: "가" }, other)).toBe(canonicalPair(input, other));
+  });
+  it("사주 열람권으로 궁합을, 궁합 열람권으로 사주를 열 수 없다", () => {
+    const sajuHash = inputHash(SECRET, input);
+    const pairHash = subjectHash(SECRET, canonicalPair(input, other));
+    expect(pairHash).not.toBe(sajuHash);
+    const sajuToken = issueUnlockToken(SECRET, sajuHash, "o", now + 1000);
+    const pairToken = issueUnlockToken(SECRET, pairHash, "o", now + 1000);
+    expect(verifyUnlockToken(SECRET, sajuToken, pairHash, now)).toBe(false);
+    expect(verifyUnlockToken(SECRET, pairToken, sajuHash, now)).toBe(false);
+    expect(verifyUnlockToken(SECRET, pairToken, subjectHash(SECRET, canonicalPair(other, input)), now)).toBe(true);
+  });
+  it("같은 사람 짝(A,A)도 한 사람 사주와 구분된다", () => {
+    expect(subjectHash(SECRET, canonicalPair(input, input))).not.toBe(inputHash(SECRET, input));
+  });
+  it("결제 대상 검증", () => {
+    expect(parsePaySubject({ product: "saju", input }).ok).toBe(true);
+    expect(parsePaySubject({ product: "gunghap", inputs: [input, other] }).ok).toBe(true);
+    expect(parsePaySubject({ product: "gunghap", inputs: [input] }).ok).toBe(false);
+    expect(parsePaySubject({ product: "vip", input }).ok).toBe(false);
+    expect(parsePaySubject(input).ok).toBe(false);
+  });
+});

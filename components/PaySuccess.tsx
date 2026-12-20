@@ -3,7 +3,20 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { inputKey, loadInput, saveUnlockToken } from "@/lib/clientStore";
+import { loadInput, loadPair, loadPayingProduct, saveUnlockToken, subjectKey } from "@/lib/clientStore";
+import { subjectCanonical, type PaySubject } from "@/lib/paySubject";
+
+const RESULT_PATH = { saju: "/result", gunghap: "/gunghap/result" } as const;
+
+/** 결제를 시작한 상품과 그때의 입력으로 결제 대상을 되살린다 */
+function loadSubject(): PaySubject | null {
+  if (loadPayingProduct() === "gunghap") {
+    const inputs = loadPair();
+    return inputs ? { product: "gunghap", inputs } : null;
+  }
+  const input = loadInput();
+  return input ? { product: "saju", input } : null;
+}
 
 /** 토스 결제 성공 리다이렉트: 서버에서 승인·검증한 뒤 열람권을 저장하고 결과 화면으로 돌아간다. */
 export default function PaySuccess() {
@@ -15,7 +28,7 @@ export default function PaySuccess() {
     const paymentKey = params.get("paymentKey");
     const orderId = params.get("orderId");
     const amount = Number(params.get("amount"));
-    const input = loadInput();
+    const subject = loadSubject();
     let cancelled = false;
 
     (async () => {
@@ -23,7 +36,7 @@ export default function PaySuccess() {
         setError("결제 정보가 올바르지 않습니다.");
         return;
       }
-      if (!input) {
+      if (!subject) {
         setError("사주 정보를 찾을 수 없습니다. 결제한 브라우저에서 다시 시도하거나 고객센터로 문의해 주세요.");
         return;
       }
@@ -31,7 +44,7 @@ export default function PaySuccess() {
         const res = await fetch("/api/pay/confirm", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ paymentKey, orderId, amount, input }),
+          body: JSON.stringify({ paymentKey, orderId, amount, subject }),
         });
         const data = (await res.json()) as { token?: string; expiresAt?: number; error?: string };
         if (cancelled) return;
@@ -39,8 +52,8 @@ export default function PaySuccess() {
           setError(data.error ?? "결제를 확인하지 못했습니다.");
           return;
         }
-        saveUnlockToken(await inputKey(input), data.token, data.expiresAt);
-        router.replace("/result");
+        saveUnlockToken(await subjectKey(subjectCanonical(subject)), data.token, data.expiresAt);
+        router.replace(RESULT_PATH[subject.product]);
       } catch {
         if (!cancelled) setError("네트워크 오류로 결제를 확인하지 못했습니다. 새로고침해 주세요.");
       }
@@ -57,7 +70,7 @@ export default function PaySuccess() {
         <p role="alert" className="text-seal">
           {error}
         </p>
-        <Link href="/result" className="inline-flex h-12 items-center rounded-xl bg-seal px-6 font-semibold text-white">
+        <Link href={RESULT_PATH[loadPayingProduct()]} className="inline-flex h-12 items-center rounded-xl bg-seal px-6 font-semibold text-white">
           결과 화면으로
         </Link>
       </div>

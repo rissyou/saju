@@ -1,19 +1,23 @@
-import { ORDER_NAME, PaymentConfigError, REPORT_PRICE, getSigningSecret, getTossClientKey } from "@/lib/pay/config";
-import { createOrderId, inputHash } from "@/lib/pay/token";
-import { parseBirthInput } from "@/lib/saju/validate";
+import { PRODUCTS, PaymentConfigError, getSigningSecret, getTossClientKey } from "@/lib/pay/config";
+import { createOrderId, subjectHash } from "@/lib/pay/token";
+import { parsePaySubject, subjectCanonical } from "@/lib/paySubject";
 
-/** 결제 준비: 사주 입력에 묶인 주문번호와 결제위젯 클라이언트 키를 발급한다. */
+/**
+ * 결제 준비: 결제 대상(사주 또는 궁합)에 묶인 주문번호와 결제위젯 클라이언트 키를 발급한다.
+ * 요청: { product: "saju", input } | { product: "gunghap", inputs: [a, b] }
+ */
 export async function POST(request: Request) {
   const body: unknown = await request.json().catch(() => null);
-  const parsed = parseBirthInput(body);
+  const parsed = parsePaySubject(body);
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
+  const { product } = parsed.subject;
 
   try {
     const secret = getSigningSecret();
     return Response.json({
-      orderId: createOrderId(secret, inputHash(secret, parsed.input)),
-      orderName: ORDER_NAME,
-      amount: REPORT_PRICE,
+      orderId: createOrderId(secret, subjectHash(secret, subjectCanonical(parsed.subject))),
+      orderName: PRODUCTS[product].orderName,
+      amount: PRODUCTS[product].price,
       clientKey: getTossClientKey(),
     });
   } catch (error) {

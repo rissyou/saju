@@ -15,8 +15,18 @@ export default function Home() {
       </header>
       <BirthForm />
       <Link
-        href="/sinnyeon/2027"
+        href="/gunghap"
         className="mt-6 flex min-h-12 items-center justify-between rounded-xl border border-line bg-white px-4 text-[15px]"
+      >
+        <span>
+          <b className="font-serif">사주 궁합 보기</b>
+          <span className="ml-2 text-sm text-ink-soft">두 사람의 합과 충</span>
+        </span>
+        <span className="text-seal">›</span>
+      </Link>
+      <Link
+        href="/sinnyeon/2027"
+        className="mt-2 flex min-h-12 items-center justify-between rounded-xl border border-line bg-white px-4 text-[15px]"
       >
         <span>
           <b className="font-serif">2027년 띠별 운세</b>

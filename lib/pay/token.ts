@@ -19,9 +19,14 @@ function safeEqual(a: string, b: string): boolean {
   return ab.length === bb.length && timingSafeEqual(ab, bb);
 }
 
-/** 입력을 비밀값으로 해시한다. 비밀값 없이는 생년월일을 역추적할 수 없다. */
+/** 결제 대상(정규화 문자열)을 비밀값으로 해시한다. 비밀값 없이는 생년월일을 역추적할 수 없다. */
+export function subjectHash(secret: string, canonical: string): string {
+  return hmac(secret, `input:${canonical}`).toString("base64url");
+}
+
+/** 한 사람 사주의 해시 (기존 열람권과 같은 값) */
 export function inputHash(secret: string, input: BirthInput): string {
-  return hmac(secret, `input:${canonicalInput(input)}`).toString("base64url");
+  return subjectHash(secret, canonicalInput(input));
 }
 
 const ORDER_ID_PATTERN = /^saju-([0-9a-f]{12})-([0-9a-f]{24})$/;

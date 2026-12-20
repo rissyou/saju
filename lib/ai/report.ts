@@ -1,8 +1,16 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
+import type { GunghapResult } from "@/lib/gunghap";
 import type { SajuResult } from "@/lib/saju/types";
 import { REPORT_EFFORT, REPORT_MAX_TOKENS, REPORT_MODEL } from "./config";
-import { buildSystemPrompt, buildUserMessage, type ReportTier } from "./prompts";
+import {
+  buildGunghapSystemPrompt,
+  buildGunghapUserMessage,
+  buildSystemPrompt,
+  buildUserMessage,
+  type GunghapPerson,
+  type ReportTier,
+} from "./prompts";
 
 let client: Anthropic | null = null;
 
@@ -25,6 +33,20 @@ export function streamReport(
   tier: ReportTier,
   signal: AbortSignal,
 ): ReadableStream<Uint8Array> {
+  return streamText(buildSystemPrompt(tier), buildUserMessage(saju, gender), signal);
+}
+
+/** 궁합 풀이 스트림. 계산된 두 사주와 궁합 관계만 AI에 보낸다. */
+export function streamGunghapReport(
+  people: [GunghapPerson, GunghapPerson],
+  result: GunghapResult,
+  tier: ReportTier,
+  signal: AbortSignal,
+): ReadableStream<Uint8Array> {
+  return streamText(buildGunghapSystemPrompt(tier), buildGunghapUserMessage(people, result), signal);
+}
+
+function streamText(system: string, userMessage: string, signal: AbortSignal): ReadableStream<Uint8Array> {
   const anthropic = getClient();
   const encoder = new TextEncoder();
 
@@ -36,8 +58,8 @@ export function streamReport(
             model: REPORT_MODEL,
             max_tokens: REPORT_MAX_TOKENS,
             output_config: { effort: REPORT_EFFORT },
-            system: buildSystemPrompt(tier),
-            messages: [{ role: "user", content: buildUserMessage(saju, gender) }],
+            system,
+            messages: [{ role: "user", content: userMessage }],
           },
           { signal },
         );
