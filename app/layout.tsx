@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import SiteFooter from "@/components/SiteFooter";
+import { ADSENSE_CLIENT, isAdsenseConfigured } from "@/lib/ads";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,6 +24,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
           <SiteFooter />
         </div>
+        {isAdsenseConfigured() && (
+          <Script
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+            crossOrigin="anonymous"
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );

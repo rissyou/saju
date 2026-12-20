@@ -31,7 +31,24 @@ export default function PrivacyPage() {
         </ul>
       </section>
       <section>
-        <h2>4. 문의</h2>
+        <h2>4. 광고와 쿠키</h2>
+        <ul>
+          <li>
+            이 사이트는 Google 애드센스 광고를 게재합니다. Google 등 제3자 광고 사업자는 쿠키를 사용해 이용자의 이 사이트 및 다른 사이트
+            방문 기록을 바탕으로 광고를 표시할 수 있습니다.
+          </li>
+          <li>
+            맞춤 광고는{" "}
+            <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="underline">
+              Google 광고 설정
+            </a>
+            에서 끌 수 있습니다.
+          </li>
+          <li>개운 아이템의 쿠팡 링크는 쿠팡 파트너스 제휴 링크로, 구매 시 일정액의 수수료를 받을 수 있습니다.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>5. 문의</h2>
         <p>개인정보 관련 문의: {BUSINESS.email}</p>
       </section>
     </PolicyPage>

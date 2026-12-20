@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { BIRTH_PLACES } from "@/lib/saju/constants";
 import type { BirthInput, SajuResult } from "@/lib/saju/types";
 import { loadInput } from "@/lib/clientStore";
+import AdSlot from "./AdSlot";
 import DaeunStrip from "./DaeunStrip";
 import ElementChart from "./ElementChart";
 import LuckyItems from "./LuckyItems";
@@ -106,12 +107,14 @@ export default function ResultView() {
       <PillarTable saju={saju} />
       <ElementChart saju={saju} />
       <DaeunStrip saju={saju} />
+      <AdSlot placement="resultMiddle" />
       <div className="pt-4">
         <ReportStream input={input} />
       </div>
       <div className="pt-4">
         <LuckyItems saju={saju} />
       </div>
+      <AdSlot placement="resultBottom" />
       <Link
         href="/"
         className="mt-4 flex h-12 w-full items-center justify-center rounded-xl border border-line bg-white font-semibold text-ink"
