@@ -1,0 +1,43 @@
+# main 브랜치에 푸시하면: 테스트·린트·타입 검사 통과 → Vercel 프로덕션 배포
+# 필요한 GitHub Secret: VERCEL_TOKEN (https://vercel.com/account/tokens 에서 발급)
+# 아래 두 ID는 비밀값이 아니다 (토큰 없이는 쓸 수 없음).
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  VERCEL_ORG_ID: team_wOJ8mgWg60yRM7TxXmOLwUdj
+  VERCEL_PROJECT_ID: prj_cgHr8GSr2OzxA3pUZL8YxZLKznER
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Vercel CLI 설치
+        run: npm install --global vercel@69
+      - name: 환경변수 가져오기
+        run: vercel pull --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
+      - name: 빌드
+        run: vercel build --prod --token="${{ secrets.VERCEL_TOKEN }}"
+      - name: 배포
+        run: vercel deploy --prebuilt --prod --token="${{ secrets.VERCEL_TOKEN }}"
