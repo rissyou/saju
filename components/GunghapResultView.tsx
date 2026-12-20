@@ -10,6 +10,8 @@ import { RELATION_TEXT, RELATION_TONE, type PairRelation } from "@/lib/sinnyeon/
 import AdSlot from "./AdSlot";
 import PillarTable from "./PillarTable";
 import ReportStream, { type ReportConfig } from "./ReportStream";
+import ShareButtons from "./ShareButtons";
+import { gunghapSharePath, gunghapShareText } from "@/lib/share";
 
 type State =
   | { kind: "loading" }
@@ -183,6 +185,11 @@ export default function GunghapResultView() {
         </h1>
       </div>
       <ScoreCard result={state.result} names={names} />
+      <ShareButtons
+        path={gunghapSharePath(state.result.score)}
+        text={gunghapShareText(state.result.score)}
+        preview={`궁합 ${state.result.score}점 · ${state.result.grade}`}
+      />
       <Relations result={state.result} names={names} />
       <details className="rounded-2xl border border-line bg-white px-4">
         <summary className="flex min-h-12 cursor-pointer items-center font-semibold">두 사람의 사주팔자 보기</summary>

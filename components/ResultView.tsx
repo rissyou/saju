@@ -13,6 +13,8 @@ import ElementChart from "./ElementChart";
 import LuckyItems from "./LuckyItems";
 import PillarTable from "./PillarTable";
 import ReportStream, { type ReportConfig } from "./ReportStream";
+import ShareButtons from "./ShareButtons";
+import { sajuShareOf, sajuSharePath, sajuShareText } from "@/lib/share";
 
 const SAJU_PAID_SECTIONS = ["재물운", "연애운", "직업과 적성", "개운법"];
 
@@ -59,6 +61,18 @@ function BirthSummary({ input, saju }: { input: BirthInput; saju: SajuResult }) 
         </p>
       )}
     </div>
+  );
+}
+
+function SajuShare({ saju }: { saju: SajuResult }) {
+  const share = sajuShareOf(saju);
+  if (!share) return null;
+  return (
+    <ShareButtons
+      path={sajuSharePath(share)}
+      text={sajuShareText(share)}
+      preview={`${share.ilju.hangul}일주 · ${share.element} 기운이 강한 사주`}
+    />
   );
 }
 
@@ -148,6 +162,7 @@ export default function ResultView() {
       <div className="pt-4">
         <LuckyItems saju={saju} />
       </div>
+      <SajuShare saju={saju} />
       <AdSlot placement="resultBottom" />
       <Link
         href="/"
