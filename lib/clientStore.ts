@@ -103,6 +103,11 @@ function readUnlocks(): Unlocks {
   }
 }
 
+/** 이 기기의 유효한 열람권 전부 (로그인 계정에 모아 둘 때 사용) */
+export function allUnlockTokens(): string[] {
+  return Object.values(readUnlocks()).map((v) => v.token);
+}
+
 export function getUnlockToken(key: string): string | null {
   return readUnlocks()[key]?.token ?? null;
 }

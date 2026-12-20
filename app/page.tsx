@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BirthForm from "@/components/BirthForm";
+import SavedSajuShortcut from "@/components/SavedSajuShortcut";
 
 export default function Home() {
   return (
@@ -13,6 +14,7 @@ export default function Home() {
           정확한 만세력으로 풀이해 드려요.
         </p>
       </header>
+      <SavedSajuShortcut />
       <BirthForm />
       <Link
         href="/today"

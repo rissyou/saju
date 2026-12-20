@@ -9,6 +9,7 @@ import {
   subjectKey,
   type Tier,
 } from "@/lib/clientStore";
+import { restoreUnlock } from "@/lib/accountClient";
 import { subjectCanonical, type PaySubject } from "@/lib/paySubject";
 import { priceLabel } from "@/lib/prices";
 import PaymentSheet from "./PaymentSheet";
@@ -229,10 +230,12 @@ export default function ReportStream({ config }: { config: ReportConfig }) {
 
   useEffect(() => {
     let active = true;
-    subjectKey(subjectCanonical(subject)).then((key) => {
+    subjectKey(subjectCanonical(subject)).then(async (key) => {
+      // 이 기기에 열람권이 없으면 로그인 계정에 저장된 열람권을 찾아본다 (다른 기기에서 결제한 경우)
+      const token = getUnlockToken(key) ?? (await restoreUnlock(subject));
       if (!active) return;
       setCacheKey(key);
-      setUnlockToken(getUnlockToken(key));
+      setUnlockToken(token);
     });
     return () => {
       active = false;

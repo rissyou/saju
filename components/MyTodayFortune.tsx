@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { loadInput } from "@/lib/clientStore";
+import { loadProfileFromAccount } from "@/lib/accountClient";
+import { loadInput, saveInput } from "@/lib/clientStore";
 import type { Fortune } from "@/lib/today";
 import FortuneCard from "./FortuneCard";
 
@@ -13,9 +14,15 @@ export default function MyTodayFortune() {
   const [state, setState] = useState<State>({ kind: "loading" });
 
   useEffect(() => {
-    const input = loadInput();
     const controller = new AbortController();
     (async () => {
+      // 이 탭에서 입력한 사주가 없으면 로그인 계정에 저장된 내 사주를 쓴다
+      let input = loadInput();
+      if (!input) {
+        input = await loadProfileFromAccount();
+        if (input) saveInput(input);
+      }
+      if (controller.signal.aborted) return;
       if (!input) {
         setState({ kind: "none" });
         return;

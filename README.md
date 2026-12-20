@@ -8,8 +8,24 @@
 - 개운 아이템 추천(쿠팡 파트너스): 부족한 오행을 채우는 생활 팁과 상품 링크
 - 구글 애드센스 배너: 결과 화면 2곳 (대운 아래, 맨 아래), 일주 페이지 1곳
 - 오늘의 운세(`/today`): 오늘의 일진과 12띠별 운세, 사주를 입력한 사람은 내 맞춤 운세. 문장은 `lib/today/text.ts`에서 수정합니다 (AI 호출 없음).
+- 카카오 로그인(선택): 내 사주 저장(암호화), 다른 기기에서 결제 리포트 열람, 오늘의 운세 자동 표시
 - 결과 공유: 휴대폰 공유창(카카오톡 등)·링크 복사. 공유 링크(`/share/saju/gyeong-jin/metal`, `/share/gunghap/87`)에는 요약만 담기고 생년월일·이름은 담기지 않습니다. 카카오톡 미리보기 이미지는 자동 생성됩니다.
 - SEO: 60일주 소개 페이지(`/ilju/gap-ja` …), 2027 띠별 신년운세(`/sinnyeon/2027/rat` …), `sitemap.xml`, `robots.txt`
+
+## 카카오 로그인 켜기 (선택)
+
+환경변수가 모두 설정되어야 로그인 버튼이 나타납니다. 하나라도 비어 있으면 로그인 없이 지금처럼 동작합니다.
+
+1. [카카오 개발자](https://developers.kakao.com)에서 애플리케이션 만들기
+2. 앱 키의 **REST API 키** → `KAKAO_REST_API_KEY`
+3. 카카오 로그인 > **활성화 ON**, **Redirect URI** 등록
+   - 로컬: `http://localhost:3000/api/auth/kakao/callback`
+   - 배포: `https://내도메인/api/auth/kakao/callback` (Vercel 기본 주소도 쓰면 함께 등록)
+4. 카카오 로그인 > 보안 > **Client Secret** 코드 → `KAKAO_CLIENT_SECRET`
+5. 동의항목에서 **닉네임** 설정 (선택 동의로도 충분)
+6. (선택) 회원 탈퇴 시 연결 끊기용 **Admin 키** → `KAKAO_ADMIN_KEY`
+7. Vercel > Storage > **Upstash for Redis** 생성 후 프로젝트에 연결 (리전은 한국과 가까운 곳 권장) — Redis 주소·토큰 환경변수가 자동으로 들어갑니다. 로컬에서는 같은 값을 `.env.local`에 넣으세요.
+8. `SESSION_SECRET`, `DATA_ENCRYPTION_KEY` 생성 (`.env.example`의 명령 참고). **DATA_ENCRYPTION_KEY를 잃어버리면 저장된 사주를 복호화할 수 없습니다.**
 
 ## 가격 바꾸기
 

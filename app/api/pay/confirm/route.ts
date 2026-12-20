@@ -2,6 +2,19 @@ import { PRODUCTS, PaymentConfigError, UNLOCK_TTL_MS, getSigningSecret } from "@
 import { confirmPayment } from "@/lib/pay/toss";
 import { issueUnlockToken, subjectHash, verifyOrderId } from "@/lib/pay/token";
 import { parsePaySubject, subjectCanonical } from "@/lib/paySubject";
+import { addUnlocks } from "@/lib/account/store";
+import { currentUid } from "@/lib/auth/request";
+import { getKv } from "@/lib/db/kv";
+
+/** 로그인 상태면 열람권을 계정에도 저장한다 (실패해도 결제 결과에는 영향 없음) */
+async function saveToAccount(secret: string, token: string): Promise<void> {
+  try {
+    const uid = await currentUid();
+    if (uid) await addUnlocks(getKv(), secret, uid, [token], Date.now());
+  } catch (error) {
+    console.error("[pay/confirm] 계정 저장 생략:", error instanceof Error ? error.message : "unknown");
+  }
+}
 
 /**
  * 결제 승인 후 열람권 발급.
@@ -37,7 +50,9 @@ export async function POST(request: Request) {
     }
 
     const expiresAt = Date.now() + UNLOCK_TTL_MS;
-    return Response.json({ token: issueUnlockToken(secret, hash, orderId, expiresAt), expiresAt });
+    const token = issueUnlockToken(secret, hash, orderId, expiresAt);
+    await saveToAccount(secret, token);
+    return Response.json({ token, expiresAt });
   } catch (error) {
     if (error instanceof PaymentConfigError) {
       console.error("[pay/confirm] 설정 오류:", error.message);

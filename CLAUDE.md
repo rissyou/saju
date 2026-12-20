@@ -17,6 +17,7 @@
 | 프레임워크 | Next.js (App Router) + TypeScript (strict) |
 | 스타일 | Tailwind CSS |
 | 만세력 | `lunar-javascript` |
+| 회원 DB | Upstash Redis (`@upstash/redis`) |
 | AI | Anthropic Claude API (`@anthropic-ai/sdk`) — 기본 모델 `claude-haiku-5-5` (최신 경량 모델) |
 | 테스트 | Vitest |
 | 패키지 매니저 | npm |
@@ -40,12 +41,18 @@ app/
     report/route.ts        # AI 리포트 생성 API (스트리밍, tier=free|paid)
     gunghap/route.ts       # 궁합 계산 API, gunghap/report: AI 궁합 풀이 (스트리밍)
     pay/order/route.ts     # 서명된 주문번호 발급
+    auth/kakao/login, auth/kakao/callback, auth/logout  # 카카오 로그인 (직접 구현한 OAuth + 서명 세션 쿠키)
+    account/...            # 로그인 상태·내 사주 저장(암호화)·열람권 보관·회원 탈퇴
     pay/confirm/route.ts   # 금액·주문 검증 → 토스 승인 → 열람권 발급
 components/                # UI 컴포넌트 (클라이언트/서버 구분 명확히)
 lib/
   clientStore.ts           # 브라우저 저장소 (입력·리포트 캐시: sessionStorage, 열람권: localStorage)
   site.ts                  # 사업자 정보 (푸터 표시)
   today/                   # 오늘의 운세 (일진·띠별·내 맞춤, 현재 시각은 인자로 받음) — 순수 함수
+  auth/                    # 카카오 OAuth·세션 쿠키·요청 헬퍼 — 서버 전용
+  db/                      # Upstash Redis(KvStore)·AES-256-GCM 암호화 — 서버 전용
+  account/                 # 회원 데이터 저장소 — 서버 전용
+  accountClient.ts         # 계정 API 호출 (클라이언트)
   share.ts                 # 결과 공유 링크 (요약만 담음: 일주·강한 오행 / 궁합 점수)
   og/                      # 공유 미리보기 이미지(OG) 카드·한글 폰트 — 서버 전용
   prices.ts                # 상세 리포트 가격 (사주·궁합) — 가격은 여기서만 바꾼다
@@ -81,7 +88,8 @@ tests/                     # Vitest 테스트 (saju 골든 테스트 포함)
 4. Route Handler는 입력값을 반드시 검증한다(날짜 범위, 시간 형식, 성별 값 등). 잘못된 입력은 400으로 응답한다.
 5. 에러 응답에 스택 트레이스, 키, 내부 프롬프트를 담지 않는다.
 6. 사용자의 생년월일시는 개인정보로 취급한다. 서버 로그에 원문을 남기지 않는다.
-7. 공유 링크·URL에는 생년월일·이름·사주 8글자를 넣지 않는다 (8글자로 생년월일을 역산할 수 있음). 요약만 담는다 (`lib/share.ts`).
+7. 로그인·회원 데이터: `lib/auth/*`, `lib/db/*`, `lib/account/*`, `lib/crypto/*`도 `import "server-only";`로 시작한다. 생년월일은 회원이 저장에 동의했을 때만 `lib/db/encrypt.ts`로 암호화해 저장하고 평문으로 저장·로그하지 않는다. 카카오 액세스 토큰은 저장하지 않는다. 세션 쿠키에는 회원번호·만료 시각만 담는다. 계정 변경 API는 같은 출처(Origin) 요청만 받는다.
+8. 공유 링크·URL에는 생년월일·이름·사주 8글자를 넣지 않는다 (8글자로 생년월일을 역산할 수 있음). 요약만 담는다 (`lib/share.ts`).
 
 ## 5. 만세력 계산 규칙
 

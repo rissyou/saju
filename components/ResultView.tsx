@@ -13,6 +13,7 @@ import ElementChart from "./ElementChart";
 import LuckyItems from "./LuckyItems";
 import PillarTable from "./PillarTable";
 import ReportStream, { type ReportConfig } from "./ReportStream";
+import SaveProfileCard from "./SaveProfileCard";
 import ShareButtons from "./ShareButtons";
 import { sajuShareOf, sajuSharePath, sajuShareText } from "@/lib/share";
 
@@ -171,6 +172,7 @@ export default function ResultView() {
       <div className="pt-4">
         <LuckyItems saju={saju} />
       </div>
+      <SaveProfileCard input={input} />
       <SajuShare saju={saju} />
       <AdSlot placement="resultBottom" />
       <Link

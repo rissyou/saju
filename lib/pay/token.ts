@@ -69,3 +69,17 @@ export function verifyUnlockToken(secret: string, token: string, hash: string, n
     return false;
   }
 }
+
+/** 서명과 만료만 확인하고 내용을 읽는다 (로그인 계정에 열람권을 모아 둘 때 사용). 대상 일치는 따로 확인한다. */
+export function readUnlockToken(secret: string, token: string, now: number): { hash: string; expiresAt: number } | null {
+  const [payload, sig, extra] = token.split(".");
+  if (!payload || !sig || extra !== undefined) return null;
+  if (!safeEqual(sig, hmac(secret, `unlock:${payload}`).toString("base64url"))) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as Partial<UnlockPayload>;
+    if (typeof data.h !== "string" || typeof data.e !== "number" || data.e <= now) return null;
+    return { hash: data.h, expiresAt: data.e };
+  } catch {
+    return null;
+  }
+}

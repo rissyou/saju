@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // 개인 결과·결제 화면과 API는 색인하지 않는다
-      disallow: ["/result", "/gunghap/result", "/pay/", "/api/"],
+      disallow: ["/result", "/gunghap/result", "/account", "/pay/", "/api/"],
     },
     sitemap: `${siteUrl()}/sitemap.xml`,
   };
