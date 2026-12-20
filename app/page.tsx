@@ -1,3 +1,4 @@
+import Link from "next/link";
 import BirthForm from "@/components/BirthForm";
 
 export default function Home() {
@@ -13,6 +14,16 @@ export default function Home() {
         </p>
       </header>
       <BirthForm />
+      <Link
+        href="/ilju"
+        className="mt-6 flex min-h-12 items-center justify-between rounded-xl border border-line bg-white px-4 text-[15px]"
+      >
+        <span>
+          <b className="font-serif">60일주 총정리</b>
+          <span className="ml-2 text-sm text-ink-soft">갑자부터 계해까지</span>
+        </span>
+        <span className="text-seal">›</span>
+      </Link>
       <p className="mt-8 text-center text-xs leading-relaxed text-ink-soft">
         입력하신 정보는 저장되지 않으며, 풀이는 재미와 참고용입니다.
       </p>

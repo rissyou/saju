@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { BIRTH_PLACES } from "@/lib/saju/constants";
 import type { BirthInput, SajuResult } from "@/lib/saju/types";
 import { loadInput } from "@/lib/clientStore";
+import { iljuOf } from "@/lib/ilju";
 import AdSlot from "./AdSlot";
 import DaeunStrip from "./DaeunStrip";
 import ElementChart from "./ElementChart";
@@ -43,6 +44,23 @@ function BirthSummary({ input, saju }: { input: BirthInput; saju: SajuResult }) 
         </p>
       )}
     </div>
+  );
+}
+
+function IljuLink({ saju }: { saju: SajuResult }) {
+  const ilju = iljuOf(saju.pillars.day.stem.hanja, saju.pillars.day.branch.hanja);
+  if (!ilju) return null;
+  return (
+    <Link
+      href={`/ilju/${ilju.slug}`}
+      className="flex min-h-12 items-center justify-between rounded-xl border border-line bg-white px-4 text-[15px]"
+    >
+      <span>
+        내 일주는 <b className="font-serif text-seal">{ilju.hangul}일주</b>
+        <span className="ml-1 text-sm text-ink-soft">({ilju.text.image})</span>
+      </span>
+      <span className="text-seal">›</span>
+    </Link>
   );
 }
 
@@ -105,6 +123,7 @@ export default function ResultView() {
     <div className="space-y-4">
       <BirthSummary input={input} saju={saju} />
       <PillarTable saju={saju} />
+      <IljuLink saju={saju} />
       <ElementChart saju={saju} />
       <DaeunStrip saju={saju} />
       <AdSlot placement="resultMiddle" />

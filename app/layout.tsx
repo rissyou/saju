@@ -2,9 +2,11 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import SiteFooter from "@/components/SiteFooter";
 import { ADSENSE_CLIENT, isAdsenseConfigured } from "@/lib/ads";
+import { siteUrl } from "@/lib/siteUrl";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: "AI 사주 리포트 — 정확한 만세력과 맞춤 풀이",
   description: "생년월일시를 입력하면 절기·서머타임·경도 보정을 반영한 만세력과 AI 맞춤 사주 풀이를 보여 드립니다.",
 };

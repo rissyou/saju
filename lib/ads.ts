@@ -17,6 +17,8 @@ export const AD_SLOTS = {
   resultMiddle: "",
   /** 결과 화면: 개운 아이템 아래 (맨 끝) */
   resultBottom: "",
+  /** 일주 소개 페이지: 성격 풀이 아래 */
+  iljuMiddle: "",
 } as const;
 
 export type AdPlacement = keyof typeof AD_SLOTS;
