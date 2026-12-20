@@ -12,11 +12,14 @@
 - 결과 공유: 휴대폰 공유창(카카오톡 등)·링크 복사. 공유 링크(`/share/saju/gyeong-jin/metal`, `/share/gunghap/87`)에는 요약만 담기고 생년월일·이름은 담기지 않습니다. 카카오톡 미리보기 이미지는 자동 생성됩니다.
 - SEO: 60일주 소개 페이지(`/ilju/gap-ja` …), 2027 띠별 신년운세(`/sinnyeon/2027/rat` …), `sitemap.xml`, `robots.txt`
 
-## 자동 배포 (GitHub Actions)
+## 배포
 
-`main`에 푸시하면 `.github/workflows/deploy.yml`이 테스트·린트·타입 검사를 통과한 경우에만 Vercel 프로덕션에 배포합니다.
-처음 한 번만 GitHub 저장소 > Settings > Secrets and variables > Actions 에 `VERCEL_TOKEN`을 등록하세요
-([Vercel 토큰 발급](https://vercel.com/account/tokens)). 수동 실행은 Actions 탭 > Deploy > Run workflow.
+Vercel CLI로 배포합니다 (프로젝트 `saju`, 서울 리전 `icn1`).
+
+```bash
+npm test && npm run lint && npm run typecheck   # 통과 확인
+vercel deploy --prod                             # 프로덕션 배포
+```
 
 ## 카카오 로그인 켜기 (선택)
 
