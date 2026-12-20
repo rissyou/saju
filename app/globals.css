@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  /* 바탕 */
+  --color-outer: #e9e3d6;
+  --color-paper: #faf7f0;
+  --color-ink: #2b2621;
+  --color-ink-soft: #6b6259;
+  --color-line: #e2dacb;
+  --color-seal: #a23b2a;
+  --color-seal-dark: #862f21;
+
+  /* 오행 */
+  --color-wood: #4f8a5b;
+  --color-fire: #c8553d;
+  --color-earth: #c9a14a;
+  --color-metal: #a9aeb5;
+  --color-water: #2e4057;
+
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-serif: "Noto Serif KR", "AppleMyungjo", "Batang", serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  background: var(--color-outer);
+}
+
+body {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* 스트리밍 중 커서 */
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.typing-cursor::after {
+  content: "▍";
+  margin-left: 1px;
+  color: var(--color-seal);
+  animation: blink 1s step-end infinite;
+}

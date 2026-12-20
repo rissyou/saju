@@ -1,0 +1,131 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { BIRTH_PLACES } from "@/lib/saju/constants";
+import type { BirthInput, SajuResult } from "@/lib/saju/types";
+import { parseBirthInput } from "@/lib/saju/validate";
+import { INPUT_STORAGE_KEY } from "@/lib/storageKeys";
+import DaeunStrip from "./DaeunStrip";
+import ElementChart from "./ElementChart";
+import PillarTable from "./PillarTable";
+import ReportStream from "./ReportStream";
+
+type State =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "ready"; input: BirthInput; saju: SajuResult };
+
+function readStoredInput(): BirthInput | null {
+  try {
+    const raw = sessionStorage.getItem(INPUT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = parseBirthInput(JSON.parse(raw));
+    return parsed.ok ? parsed.input : null;
+  } catch {
+    return null;
+  }
+}
+
+function BirthSummary({ input, saju }: { input: BirthInput; saju: SajuResult }) {
+  const place = BIRTH_PLACES.find((p) => p.id === input.birthPlace)?.label ?? "";
+  const dateLabel =
+    input.calendar === "lunar"
+      ? `음력 ${input.year}.${input.month}.${input.day}${input.isLeapMonth ? " (윤달)" : ""} → 양력 ${saju.meta.solarDate.replaceAll("-", ".")}`
+      : `양력 ${input.year}.${input.month}.${input.day}`;
+  const timeLabel =
+    input.hour === null ? "시간 모름" : `${String(input.hour).padStart(2, "0")}:${String(input.minute).padStart(2, "0")}`;
+
+  return (
+    <div className="text-center">
+      <p className="font-serif text-sm tracking-[0.3em] text-seal">四柱八字</p>
+      <h1 className="mt-1 font-serif text-2xl font-bold">
+        {input.name ? `${input.name}님의 사주` : "나의 사주"}
+      </h1>
+      <p className="mt-2 text-sm text-ink-soft">
+        {input.gender === "M" ? "남성" : "여성"} · {dateLabel} · {timeLabel} · {place}
+      </p>
+      {saju.meta.localSolarTime && (
+        <p className="mt-1 text-xs text-ink-soft">
+          보정된 출생 시각 {saju.meta.localSolarTime.slice(11)} (출생지 경도 보정
+          {saju.meta.summerTimeApplied ? ", 서머타임 1시간 보정" : ""})
+        </p>
+      )}
+    </div>
+  );
+}
+
+export default function ResultView() {
+  const router = useRouter();
+  const [state, setState] = useState<State>({ kind: "loading" });
+
+  useEffect(() => {
+    const input = readStoredInput();
+    if (!input) {
+      router.replace("/");
+      return;
+    }
+    const controller = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch("/api/saju", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+          signal: controller.signal,
+        });
+        const data: unknown = await res.json();
+        if (!res.ok) {
+          const message = (data as { error?: string }).error ?? "사주를 계산하지 못했습니다.";
+          setState({ kind: "error", message });
+          return;
+        }
+        setState({ kind: "ready", input, saju: data as SajuResult });
+      } catch {
+        if (!controller.signal.aborted) setState({ kind: "error", message: "네트워크 오류가 발생했습니다." });
+      }
+    })();
+    return () => controller.abort();
+  }, [router]);
+
+  if (state.kind === "loading") {
+    return (
+      <div className="flex flex-1 items-center justify-center py-20 text-ink-soft" aria-live="polite">
+        만세력을 계산하고 있어요…
+      </div>
+    );
+  }
+
+  if (state.kind === "error") {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 py-20 text-center">
+        <p role="alert" className="text-seal">
+          {state.message}
+        </p>
+        <Link href="/" className="inline-flex h-12 items-center rounded-xl bg-seal px-6 font-semibold text-white">
+          다시 입력하기
+        </Link>
+      </div>
+    );
+  }
+
+  const { input, saju } = state;
+  return (
+    <div className="space-y-4">
+      <BirthSummary input={input} saju={saju} />
+      <PillarTable saju={saju} />
+      <ElementChart saju={saju} />
+      <DaeunStrip saju={saju} />
+      <div className="pt-4">
+        <ReportStream input={input} />
+      </div>
+      <Link
+        href="/"
+        className="mt-4 flex h-12 w-full items-center justify-center rounded-xl border border-line bg-white font-semibold text-ink"
+      >
+        다른 사주 보기
+      </Link>
+    </div>
+  );
+}

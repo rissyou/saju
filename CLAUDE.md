@@ -24,6 +24,9 @@
 - 새 라이브러리를 추가하기 전에 사용자에게 먼저 확인한다.
 - AI 모델 ID는 코드에 흩어 쓰지 않고 `lib/ai/config.ts`의 상수 한 곳에서만 관리한다.
 
+> 이 프로젝트의 Next.js는 16.x다. 학습 데이터와 API가 다를 수 있으니 `AGENTS.md`의 안내대로
+> `node_modules/next/dist/docs/`의 문서를 먼저 확인한다. (`next.config.ts`에 `cacheComponents`가 켜져 있다)
+
 ## 3. 폴더 구조
 
 ```
@@ -35,11 +38,14 @@ app/
     report/route.ts        # AI 리포트 생성 API (스트리밍)
 components/                # UI 컴포넌트 (클라이언트/서버 구분 명확히)
 lib/
+  storageKeys.ts           # 입력→결과 화면 전달용 sessionStorage 키 (생년월일을 URL에 넣지 않음)
   saju/                    # 만세력 계산 — 순수 함수만
-    correctTime.ts         # 서머타임·경도(진태양시) 보정
-    calculate.ts           # 팔자·오행·십신·지장간
-    daeun.ts               # 대운·세운
+    constants.ts           # 천간·지지·오행 표, 십신 계산, 출생지 경도
+    correctTime.ts         # 표준시 변천·서머타임·경도(지방평균시) 보정
+    calculate.ts           # 팔자·오행·십신·대운
+    validate.ts            # 입력 검증 (클라이언트·서버 공용)
     types.ts
+types/lunar-javascript.d.ts  # 라이브러리 타입 선언
   ai/                      # AI 호출 — 서버 전용
     config.ts              # 모델 ID, max_tokens 등 상수
     prompts.ts             # 시스템 프롬프트
@@ -64,8 +70,11 @@ tests/                     # Vitest 테스트 (saju 골든 테스트 포함)
 - `lib/saju/`는 **외부 I/O가 없는 순수 함수**로만 작성한다(네트워크·DB·`Date.now()` 직접 호출 금지; 현재 시각이 필요하면 인자로 받는다).
 - 반드시 반영할 사항:
   - **년주는 입춘 기준**, **월주는 절입 시각 기준**
-  - **한국 서머타임** 기간(1948~1951, 1955~1960, 1987~1988) 보정
-  - **경도 보정(진태양시)**: `(출생지 경도 − 135) × 4분` (서울 약 −32분)
+  - **한국 서머타임**(1948~1951, 1955~1960, 1987~1988)과 **표준시 변경**(1954~1961년 UTC+8:30)은
+    `Intl`의 `Asia/Seoul` 시간대 데이터로 UTC 순간을 구해 반영한다 (`correctTime.ts`). 표를 직접 하드코딩하지 않는다.
+  - **경도 보정(지방평균시)**: 일주·시주는 `UTC + 경도 × 4분`으로 판단한다 (서울 ≈ UTC+8:28)
+  - **절기는 실제 순간 기준**: `lunar-javascript`는 절기를 UTC+8 기준으로 계산하므로, 년주·월주는
+    같은 순간의 UTC+8 시각을 넘겨 구한다. 일주·시주와 년주·월주를 서로 다른 시각으로 계산하는 것이 의도된 설계다.
   - **음력 입력·윤달** 지원
   - **자시 처리**: 야자시/조자시 옵션
   - **출생 시간 모름**: 시주를 `null`로 두고 삼주로 처리
@@ -113,6 +122,6 @@ tests/                     # Vitest 테스트 (saju 골든 테스트 포함)
 npm run dev        # 개발 서버
 npm run build      # 프로덕션 빌드
 npm run lint       # ESLint
-npm run typecheck  # 타입 검사
+npm run typecheck  # 라우트 타입 생성(next typegen) + 타입 검사
 npm test           # Vitest
 ```

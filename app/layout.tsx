@@ -1,0 +1,26 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "AI 사주 리포트 — 정확한 만세력과 맞춤 풀이",
+  description: "생년월일시를 입력하면 절기·서머타임·경도 보정을 반영한 만세력과 AI 맞춤 사주 풀이를 보여 드립니다.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#faf7f0",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="ko" className="antialiased">
+      <body>
+        {/* 모바일 기준: 최대 너비 480px, 가로 중앙 정렬 */}
+        <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-paper px-4 shadow-[0_0_24px_rgba(0,0,0,0.06)]">
+          {children}
+        </div>
+      </body>
+    </html>
+  );
+}
