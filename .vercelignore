@@ -1,0 +1,6 @@
+# CLI 배포 시 업로드하지 않을 파일 (비밀값·빌드 결과물)
+.env
+.env*.local
+.next
+node_modules
+coverage
