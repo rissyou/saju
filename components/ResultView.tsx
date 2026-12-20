@@ -153,6 +153,15 @@ export default function ResultView() {
       <BirthSummary input={input} saju={saju} />
       <PillarTable saju={saju} />
       <IljuLink saju={saju} />
+      <Link
+        href="/today"
+        className="flex min-h-12 items-center justify-between rounded-xl border border-line bg-white px-4 text-[15px]"
+      >
+        <span>
+          <b className="font-serif">내 오늘의 운세</b> 보기
+        </span>
+        <span className="text-seal">›</span>
+      </Link>
       <ElementChart saju={saju} />
       <DaeunStrip saju={saju} />
       <AdSlot placement="resultMiddle" />

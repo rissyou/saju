@@ -17,6 +17,10 @@ declare module "lunar-javascript" {
     /** 윤달은 month를 음수로 넘긴다. 존재하지 않는 날짜면 예외를 던진다. */
     static fromYmdHms(y: number, m: number, d: number, h: number, mi: number, s: number): Lunar;
     getSolar(): Solar;
+    getYear(): number;
+    /** 윤달이면 음수 */
+    getMonth(): number;
+    getDay(): number;
     getEightChar(): EightChar;
     getNextJie(wholeDay?: boolean): JieQi;
     getPrevJie(wholeDay?: boolean): JieQi;

@@ -45,6 +45,7 @@ components/                # UI 컴포넌트 (클라이언트/서버 구분 명�
 lib/
   clientStore.ts           # 브라우저 저장소 (입력·리포트 캐시: sessionStorage, 열람권: localStorage)
   site.ts                  # 사업자 정보 (푸터 표시)
+  today/                   # 오늘의 운세 (일진·띠별·내 맞춤, 현재 시각은 인자로 받음) — 순수 함수
   share.ts                 # 결과 공유 링크 (요약만 담음: 일주·강한 오행 / 궁합 점수)
   og/                      # 공유 미리보기 이미지(OG) 카드·한글 폰트 — 서버 전용
   prices.ts                # 상세 리포트 가격 (사주·궁합) — 가격은 여기서만 바꾼다

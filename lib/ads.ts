@@ -23,6 +23,8 @@ export const AD_SLOTS = {
   sinnyeonMiddle: "",
   /** 궁합 결과 화면: 관계 분석 아래, AI 풀이 위 */
   gunghapMiddle: "",
+  /** 오늘의 운세: 내 운세 아래, 띠별 운세 위 */
+  todayMiddle: "",
 } as const;
 
 export type AdPlacement = keyof typeof AD_SLOTS;

@@ -15,8 +15,18 @@ export default function Home() {
       </header>
       <BirthForm />
       <Link
-        href="/gunghap"
+        href="/today"
         className="mt-6 flex min-h-12 items-center justify-between rounded-xl border border-line bg-white px-4 text-[15px]"
+      >
+        <span>
+          <b className="font-serif">오늘의 운세</b>
+          <span className="ml-2 text-sm text-ink-soft">띠별 · 나만의 일진</span>
+        </span>
+        <span className="text-seal">›</span>
+      </Link>
+      <Link
+        href="/gunghap"
+        className="mt-2 flex min-h-12 items-center justify-between rounded-xl border border-line bg-white px-4 text-[15px]"
       >
         <span>
           <b className="font-serif">사주 궁합 보기</b>
