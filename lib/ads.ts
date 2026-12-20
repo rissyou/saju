@@ -19,6 +19,8 @@ export const AD_SLOTS = {
   resultBottom: "",
   /** 일주 소개 페이지: 성격 풀이 아래 */
   iljuMiddle: "",
+  /** 띠별 신년운세 페이지: 재물운 아래 */
+  sinnyeonMiddle: "",
 } as const;
 
 export type AdPlacement = keyof typeof AD_SLOTS;

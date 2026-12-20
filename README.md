@@ -6,10 +6,11 @@
 - 유료(3,900원, 토스페이먼츠): 재물운·연애운·직업과 적성·개운법
 - 개운 아이템 추천(쿠팡 파트너스): 부족한 오행을 채우는 생활 팁과 상품 링크
 - 구글 애드센스 배너: 결과 화면 2곳 (대운 아래, 맨 아래), 일주 페이지 1곳
-- SEO: 60일주 소개 페이지(`/ilju/gap-ja` …), `sitemap.xml`, `robots.txt`
+- SEO: 60일주 소개 페이지(`/ilju/gap-ja` …), 2027 띠별 신년운세(`/sinnyeon/2027/rat` …), `sitemap.xml`, `robots.txt`
 
 ## SEO 설정
 
+- 신년운세 본문은 `lib/sinnyeon/y2027.ts`에서 수정합니다. 띠와 그해의 합·충·형·파·해·원진·삼재는 `lib/sinnyeon/relations.ts`가 계산합니다. 2028년판은 같은 형식의 본문 파일을 추가하면 됩니다.
 - 일주 본문은 `lib/ilju/text.ts`에서 수정합니다. 지장간·십신·12운성 등은 만세력 표에서 자동 계산됩니다.
 - 도메인을 연결하면 Vercel 환경변수에 `SITE_URL=https://내도메인.com`을 넣어 주세요. 사이트맵·canonical 주소에 쓰입니다. (없으면 Vercel 기본 주소 사용)
 - 배포 후 [Google Search Console](https://search.google.com/search-console)과 [네이버 서치어드바이저](https://searchadvisor.naver.com)에 사이트를 등록하고 `/sitemap.xml`을 제출하세요.
