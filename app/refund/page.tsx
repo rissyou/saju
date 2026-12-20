@@ -30,7 +30,7 @@ export default function RefundPage() {
       <section>
         <h2>4. 환불 요청 방법</h2>
         <p>
-          {BUSINESS.email} 또는 {BUSINESS.phone}로 결제일시와 결제 금액을 알려 주시면 영업일 기준 3일 이내에 처리해 드립니다.
+          {BUSINESS.phone ? `${BUSINESS.email} 또는 ${BUSINESS.phone}` : BUSINESS.email}로 결제일시와 결제 금액을 알려 주시면 영업일 기준 3일 이내에 처리해 드립니다.
         </p>
       </section>
     </PolicyPage>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BUSINESS } from "@/lib/site";
+import { BUSINESS, contactText } from "@/lib/site";
 
 export default function SiteFooter() {
   return (
@@ -18,11 +18,11 @@ export default function SiteFooter() {
       <p>
         상호 {BUSINESS.companyName} · 대표 {BUSINESS.ceo}
         <br />
-        사업자등록번호 {BUSINESS.businessNumber} · 통신판매업 {BUSINESS.mailOrderNumber}
+        사업자등록번호 {BUSINESS.businessNumber} · 통신판매업 {BUSINESS.mailOrderNumber ?? "신고 준비 중"}
         <br />
         {BUSINESS.address}
         <br />
-        고객센터 {BUSINESS.phone} · {BUSINESS.email}
+        고객센터 {contactText()}
       </p>
     </footer>
   );
