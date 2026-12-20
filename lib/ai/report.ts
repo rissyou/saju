@@ -2,7 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import type { SajuResult } from "@/lib/saju/types";
 import { REPORT_EFFORT, REPORT_MAX_TOKENS, REPORT_MODEL } from "./config";
-import { buildUserMessage, SYSTEM_PROMPT } from "./prompts";
+import { buildSystemPrompt, buildUserMessage, type ReportTier } from "./prompts";
 
 let client: Anthropic | null = null;
 
@@ -19,7 +19,12 @@ function getClient(): Anthropic {
  * 사주 풀이를 텍스트 조각 스트림으로 돌려준다.
  * 응답 본문은 UTF-8 텍스트이며, 클라이언트는 받는 대로 화면에 이어 붙인다.
  */
-export function streamReport(saju: SajuResult, gender: "M" | "F", signal: AbortSignal): ReadableStream<Uint8Array> {
+export function streamReport(
+  saju: SajuResult,
+  gender: "M" | "F",
+  tier: ReportTier,
+  signal: AbortSignal,
+): ReadableStream<Uint8Array> {
   const anthropic = getClient();
   const encoder = new TextEncoder();
 
@@ -31,7 +36,7 @@ export function streamReport(saju: SajuResult, gender: "M" | "F", signal: AbortS
             model: REPORT_MODEL,
             max_tokens: REPORT_MAX_TOKENS,
             output_config: { effort: REPORT_EFFORT },
-            system: SYSTEM_PROMPT,
+            system: buildSystemPrompt(tier),
             messages: [{ role: "user", content: buildUserMessage(saju, gender) }],
           },
           { signal },

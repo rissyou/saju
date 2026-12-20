@@ -1,0 +1,66 @@
+import "server-only";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { canonicalInput } from "@/lib/saju/canonical";
+import type { BirthInput } from "@/lib/saju/types";
+
+/**
+ * DB 없이 결제를 사주 입력에 묶기 위한 서명 유틸.
+ * - 주문번호: "saju-{난수}-{서명}" — 서명은 (난수, 입력 해시)에 대한 HMAC
+ * - 열람권: "{payload}.{서명}" — payload는 입력 해시·주문번호·만료 시각
+ */
+
+function hmac(secret: string, data: string): Buffer {
+  return createHmac("sha256", secret).update(data).digest();
+}
+
+function safeEqual(a: string, b: string): boolean {
+  const ab = Buffer.from(a);
+  const bb = Buffer.from(b);
+  return ab.length === bb.length && timingSafeEqual(ab, bb);
+}
+
+/** 입력을 비밀값으로 해시한다. 비밀값 없이는 생년월일을 역추적할 수 없다. */
+export function inputHash(secret: string, input: BirthInput): string {
+  return hmac(secret, `input:${canonicalInput(input)}`).toString("base64url");
+}
+
+const ORDER_ID_PATTERN = /^saju-([0-9a-f]{12})-([0-9a-f]{24})$/;
+
+export function createOrderId(secret: string, hash: string): string {
+  const nonce = randomBytes(6).toString("hex");
+  const sig = hmac(secret, `order:${nonce}:${hash}`).toString("hex").slice(0, 24);
+  return `saju-${nonce}-${sig}`;
+}
+
+export function verifyOrderId(secret: string, orderId: string, hash: string): boolean {
+  const m = ORDER_ID_PATTERN.exec(orderId);
+  if (!m) return false;
+  const expected = hmac(secret, `order:${m[1]}:${hash}`).toString("hex").slice(0, 24);
+  return safeEqual(m[2], expected);
+}
+
+interface UnlockPayload {
+  h: string;
+  o: string;
+  e: number;
+}
+
+export function issueUnlockToken(secret: string, hash: string, orderId: string, expiresAt: number): string {
+  const payload = Buffer.from(JSON.stringify({ h: hash, o: orderId, e: expiresAt } satisfies UnlockPayload)).toString(
+    "base64url",
+  );
+  const sig = hmac(secret, `unlock:${payload}`).toString("base64url");
+  return `${payload}.${sig}`;
+}
+
+export function verifyUnlockToken(secret: string, token: string, hash: string, now: number): boolean {
+  const [payload, sig, extra] = token.split(".");
+  if (!payload || !sig || extra !== undefined) return false;
+  if (!safeEqual(sig, hmac(secret, `unlock:${payload}`).toString("base64url"))) return false;
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as Partial<UnlockPayload>;
+    return data.h === hash && typeof data.e === "number" && data.e > now;
+  } catch {
+    return false;
+  }
+}

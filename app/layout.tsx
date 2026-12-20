@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import SiteFooter from "@/components/SiteFooter";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* 모바일 기준: 최대 너비 480px, 가로 중앙 정렬 */}
         <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-paper px-4 shadow-[0_0_24px_rgba(0,0,0,0.06)]">
           {children}
+          <SiteFooter />
         </div>
       </body>
     </html>

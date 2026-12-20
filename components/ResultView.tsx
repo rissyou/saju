@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BIRTH_PLACES } from "@/lib/saju/constants";
 import type { BirthInput, SajuResult } from "@/lib/saju/types";
-import { parseBirthInput } from "@/lib/saju/validate";
-import { INPUT_STORAGE_KEY } from "@/lib/storageKeys";
+import { loadInput } from "@/lib/clientStore";
 import DaeunStrip from "./DaeunStrip";
 import ElementChart from "./ElementChart";
 import PillarTable from "./PillarTable";
@@ -16,17 +15,6 @@ type State =
   | { kind: "loading" }
   | { kind: "error"; message: string }
   | { kind: "ready"; input: BirthInput; saju: SajuResult };
-
-function readStoredInput(): BirthInput | null {
-  try {
-    const raw = sessionStorage.getItem(INPUT_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = parseBirthInput(JSON.parse(raw));
-    return parsed.ok ? parsed.input : null;
-  } catch {
-    return null;
-  }
-}
 
 function BirthSummary({ input, saju }: { input: BirthInput; saju: SajuResult }) {
   const place = BIRTH_PLACES.find((p) => p.id === input.birthPlace)?.label ?? "";
@@ -61,7 +49,7 @@ export default function ResultView() {
   const [state, setState] = useState<State>({ kind: "loading" });
 
   useEffect(() => {
-    const input = readStoredInput();
+    const input = loadInput();
     if (!input) {
       router.replace("/");
       return;

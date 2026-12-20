@@ -6,7 +6,7 @@ import { BIRTH_PLACES, MAX_YEAR, MIN_YEAR, type BirthPlaceId } from "@/lib/saju/
 import type { CalendarType, Gender, ZiHourRule } from "@/lib/saju/types";
 import { parseBirthInput } from "@/lib/saju/validate";
 
-import { INPUT_STORAGE_KEY } from "@/lib/storageKeys";
+import { saveInput } from "@/lib/clientStore";
 
 const YEARS = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => MAX_YEAR - i);
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -120,7 +120,7 @@ export default function BirthForm() {
 
     setError(null);
     // 생년월일이 URL·서버 로그에 남지 않도록 주소창 대신 세션 저장소로 넘긴다
-    sessionStorage.setItem(INPUT_STORAGE_KEY, JSON.stringify(parsed.input));
+    saveInput(parsed.input);
     router.push("/result");
   }
 
