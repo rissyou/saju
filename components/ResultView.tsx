@@ -8,6 +8,7 @@ import type { BirthInput, SajuResult } from "@/lib/saju/types";
 import { loadInput } from "@/lib/clientStore";
 import DaeunStrip from "./DaeunStrip";
 import ElementChart from "./ElementChart";
+import LuckyItems from "./LuckyItems";
 import PillarTable from "./PillarTable";
 import ReportStream from "./ReportStream";
 
@@ -107,6 +108,9 @@ export default function ResultView() {
       <DaeunStrip saju={saju} />
       <div className="pt-4">
         <ReportStream input={input} />
+      </div>
+      <div className="pt-4">
+        <LuckyItems saju={saju} />
       </div>
       <Link
         href="/"
