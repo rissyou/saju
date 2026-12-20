@@ -77,3 +77,19 @@ body {
   color: var(--color-seal);
   animation: blink 1s step-end infinite;
 }
+
+/* 홈 영상: 소리 켜기 안내 (처음 온 손님이 알아보도록) */
+@keyframes sound-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(212, 175, 90, 0.75); }
+  70% { box-shadow: 0 0 0 14px rgba(212, 175, 90, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(212, 175, 90, 0); }
+}
+@keyframes sound-hint {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.sound-pulse { animation: sound-pulse 1.6s ease-out infinite; }
+.sound-hint { animation: sound-hint 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .sound-pulse, .sound-hint { animation: none; }
+}
