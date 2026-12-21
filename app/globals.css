@@ -93,3 +93,27 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .sound-pulse, .sound-hint { animation: none; }
 }
+
+/* 복담할매 프로필: 이중 금테 액자 + 반짝이 */
+.ornate-frame {
+  padding: 8px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #f7e3a6, #b8963f 40%, #f0d78f 60%, #8f6f28);
+  box-shadow: 0 0 0 1px rgba(212, 175, 90, 0.35), 0 0 0 7px rgba(11, 18, 48, 1), 0 0 0 8px rgba(212, 175, 90, 0.55),
+    0 24px 60px rgba(0, 0, 0, 0.55), 0 0 80px rgba(212, 175, 90, 0.25);
+}
+.sparkle {
+  position: absolute;
+  color: #f7e3a6;
+  text-shadow: 0 0 10px rgba(247, 227, 166, 0.9);
+  animation: sparkle 2.4s ease-in-out infinite;
+}
+.sparkle:nth-of-type(2) { animation-delay: 0.8s; }
+.sparkle:nth-of-type(3) { animation-delay: 1.6s; }
+@keyframes sparkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sparkle { animation: none; }
+}

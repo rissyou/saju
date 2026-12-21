@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
   return [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${base}/bokdam`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/today`, changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/gunghap`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${base}/ilju`, changeFrequency: "monthly", priority: 0.8 },

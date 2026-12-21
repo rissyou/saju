@@ -28,7 +28,7 @@ export default function Home() {
 
       <TrustBadges />
 
-      <section aria-label="사주 정보 입력" className="mt-6 rounded-3xl bg-card/80 p-4 gold-frame">
+      <section id="saju-form" aria-label="사주 정보 입력" className="mt-6 scroll-mt-4 rounded-3xl bg-card/80 p-4 gold-frame">
         <h2 className="mb-4 text-center font-serif text-lg font-bold">내 사주 보기</h2>
         <SavedSajuShortcut />
         <BirthForm />

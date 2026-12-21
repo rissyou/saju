@@ -13,12 +13,15 @@ export const TELLER: {
   avatar: string | null;
   /** 홈 소개 카드용 가로 사진 (왼쪽에 글자를 얹음) */
   wide: string | null;
+  /** 프로필 페이지 세로 사진 */
+  portrait: string | null;
 } = {
   name: "복담할매",
   video: "/teller/bokdam.mp4",
   poster: "/teller/bokdam-poster.webp",
   avatar: "/teller/bokdam-avatar.webp",
   wide: "/teller/bokdam-wide.webp",
+  portrait: "/teller/bokdam-portrait.webp",
 };
 
 export const AI_PERSONA_NOTICE = "AI로 만든 가상 인물";
