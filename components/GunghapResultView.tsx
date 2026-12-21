@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { loadPair } from "@/lib/clientStore";
 import type { GunghapResult } from "@/lib/gunghap";
+import { GUNGHAP_SECTIONS } from "@/lib/reportSections";
 import type { BirthInput, SajuResult } from "@/lib/saju/types";
 import { RELATION_TEXT, RELATION_TONE, type PairRelation } from "@/lib/sinnyeon/relations";
 import AdSlot from "./AdSlot";
@@ -17,8 +18,6 @@ type State =
   | { kind: "loading" }
   | { kind: "error"; message: string }
   | { kind: "ready"; inputs: [BirthInput, BirthInput]; a: SajuResult; b: SajuResult; result: GunghapResult };
-
-const PAID_SECTIONS = ["연애 스타일", "갈등 포인트와 대화법", "결혼과 장래", "관계를 위한 조언"];
 
 const TONE_STYLE = { good: "bg-wood/10 text-wood", caution: "bg-seal/10 text-seal", neutral: "bg-ink/5 text-ink" } as const;
 
@@ -150,7 +149,7 @@ export default function GunghapResultView() {
       subject: { product: "gunghap", inputs },
       title: "AI 궁합 풀이",
       freeLoadingLabel: "두 사람의 사주를 함께 살펴보고 있어요…",
-      paidSections: PAID_SECTIONS,
+      paidSections: GUNGHAP_SECTIONS.paid,
       // AI에는 이름을 보내지 않고 "A님/B님"으로 받은 뒤 화면에서만 이름으로 바꾼다
       display: (text) => text.replaceAll("A님", na ? `${na}님` : "A님").replaceAll("B님", nb ? `${nb}님` : "B님"),
     };

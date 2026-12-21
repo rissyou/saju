@@ -7,6 +7,7 @@ import { BIRTH_PLACES } from "@/lib/saju/constants";
 import type { BirthInput, SajuResult } from "@/lib/saju/types";
 import { loadInput } from "@/lib/clientStore";
 import { iljuOf } from "@/lib/ilju";
+import { SAJU_SECTIONS } from "@/lib/reportSections";
 import AdSlot from "./AdSlot";
 import DaeunStrip from "./DaeunStrip";
 import ElementChart from "./ElementChart";
@@ -17,7 +18,6 @@ import SaveProfileCard from "./SaveProfileCard";
 import ShareButtons from "./ShareButtons";
 import { sajuShareOf, sajuSharePath, sajuShareText } from "@/lib/share";
 
-const SAJU_PAID_SECTIONS = ["재물운", "연애운", "직업과 적성", "개운법"];
 
 function SajuReport({ input }: { input: BirthInput }) {
   const config = useMemo<ReportConfig>(
@@ -25,7 +25,7 @@ function SajuReport({ input }: { input: BirthInput }) {
       subject: { product: "saju", input },
       title: "AI 사주 풀이",
       freeLoadingLabel: "명리 전문가가 사주를 살펴보고 있어요…",
-      paidSections: SAJU_PAID_SECTIONS,
+      paidSections: SAJU_SECTIONS.paid,
     }),
     [input],
   );

@@ -1,10 +1,11 @@
-import { REPORT_SECTIONS } from "@/lib/ai/prompts";
+import { SAJU_SECTIONS as REPORT_SECTIONS } from "@/lib/reportSections";
 import { priceLabel } from "@/lib/prices";
 import { TELLER } from "@/lib/teller";
 
 const SECTION_DESC: Record<string, string> = {
   총운: "타고난 그릇과 인생의 큰 흐름",
   성격: "겉모습과 속마음, 나의 강점",
+  "올해와 내년 운세": "두 해의 흐름, 기회와 조심할 때",
   재물운: "돈이 들어오는 길과 새는 길",
   연애운: "잘 맞는 사람과 관계의 패턴",
   "직업과 적성": "나에게 맞는 일과 환경",

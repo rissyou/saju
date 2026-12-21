@@ -2,6 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import type { GunghapResult } from "@/lib/gunghap";
 import type { SajuResult } from "@/lib/saju/types";
+import type { YearLuck } from "@/lib/sinnyeon/yearLuck";
 import { REPORT_EFFORT, REPORT_MAX_TOKENS, REPORT_MODEL } from "./config";
 import {
   buildGunghapSystemPrompt,
@@ -32,8 +33,9 @@ export function streamReport(
   gender: "M" | "F",
   tier: ReportTier,
   signal: AbortSignal,
+  years: YearLuck[] = [],
 ): ReadableStream<Uint8Array> {
-  return streamText(buildSystemPrompt(tier), buildUserMessage(saju, gender), signal);
+  return streamText(buildSystemPrompt(tier), buildUserMessage(saju, gender, years), signal);
 }
 
 /** 궁합 풀이 스트림. 계산된 두 사주와 궁합 관계만 AI에 보낸다. */

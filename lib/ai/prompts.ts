@@ -1,18 +1,19 @@
 import "server-only";
 import type { GunghapResult } from "@/lib/gunghap";
+import { GUNGHAP_SECTIONS as GUNGHAP_SECTION_LIST, SAJU_SECTIONS } from "@/lib/reportSections";
 import type { Gender, Pillar, SajuResult } from "@/lib/saju/types";
+import type { YearLuck } from "@/lib/sinnyeon/yearLuck";
 
 export type ReportTier = "free" | "paid";
 
-/** 무료: 총운·성격 / 유료(상세 리포트): 재물운·연애운·직업·개운법 */
-export const REPORT_SECTIONS: Record<ReportTier, readonly string[]> = {
-  free: ["총운", "성격"],
-  paid: ["재물운", "연애운", "직업과 적성", "개운법"],
-};
+/** 섹션 목록은 lib/reportSections.ts 한 곳에서 관리한다 */
+export const REPORT_SECTIONS: Record<ReportTier, readonly string[]> = SAJU_SECTIONS;
 
 const SECTION_GUIDES: Record<string, string> = {
   총운: "타고난 그릇과 인생 전반의 흐름. 대운 흐름에서 눈여겨볼 시기를 한 번 짚는다.",
   성격: "강점과 약점, 사람들에게 비치는 모습과 실제 속마음의 차이.",
+  "올해와 내년 운세":
+    "[세운] 데이터의 두 해를 해마다 한 문단씩 나눠 쓴다. 문단 첫머리에 연도와 간지를 밝힌다(예: 2027년 정미년에는). 그해 십신·원국과의 합충·대운을 근거로 기회와 조심할 점, 그해에 해 볼 일을 쓴다. 이 섹션만 8~10문장까지 쓸 수 있다.",
   재물운: "돈을 버는 방식과 새는 방식, 재물을 지키는 습관.",
   연애운: "끌리는 상대와 잘 맞는 상대, 관계에서 반복되기 쉬운 패턴과 대화법.",
   "직업과 적성": "잘 맞는 일의 형태와 환경, 피하면 좋은 업무 방식.",
@@ -34,7 +35,7 @@ export function buildSystemPrompt(tier: ReportTier): string {
 추상적이고 듣기 좋은 말보다 구체적이고 현실적인 조언 위주로 쓴다.
 
 [분석 원칙]
-- 사용자 메시지로 주어진 사주 데이터(팔자, 십신, 오행 개수, 대운)만 근거로 삼는다.
+- 사용자 메시지로 주어진 사주 데이터(팔자, 십신, 오행 개수, 대운, 세운)만 근거로 삼는다. 연도별 간지는 [세운]에 있는 것만 쓰고 직접 계산하지 않는다.
 - 데이터에 없는 간지, 신살, 지장간 등을 새로 만들어내지 않는다.
 - 먼저 월령(월지)과 오행 분포로 일간의 강약을 판단하고, 그 판단을 각 섹션의 근거로 일관되게 쓴다.
 - 시주가 없으면(출생 시간 모름) 년·월·일주만으로 해석하고, 그 사실을 첫 섹션에서 한 번만 짧게 밝힌다.
@@ -60,8 +61,17 @@ function pillarLine(label: string, p: Pillar | null): string {
   return `${label}: ${p.stem.hanja}${p.branch.hanja} (${p.stem.hangul}${p.branch.hangul}) — 천간 ${p.stem.hangul}(${p.stem.element}, ${p.stemTenGod}), 지지 ${p.branch.hangul}(${p.branch.element}, ${p.branchTenGod})`;
 }
 
-/** AI에 보낼 사용자 메시지. 이름·생년월일 원문은 넣지 않는다. */
-export function buildUserMessage(saju: SajuResult, gender: "M" | "F"): string {
+function yearLuckLine(y: YearLuck): string {
+  const rel = y.relations.length
+    ? y.relations.map((r) => `${r.pillar}와 ${r.relations.join("·")}`).join(", ")
+    : "원국 지지와 특별한 합충 없음";
+  return `${y.year}년 ${y.ganji.hanja}(${y.ganji.hangul}) — 천간 ${y.stem.element}(${y.stem.tenGod}), 지지 ${y.branch.element}(${y.branch.tenGod}); ${rel}${
+    y.samjae ? `; 띠 기준 ${y.samjae}` : ""
+  }; 그해 대운 ${y.daeun ? `${y.daeun.hanja}(${y.daeun.hangul})` : "시작 전"}`;
+}
+
+/** AI에 보낼 사용자 메시지. 이름·생년월일 원문은 넣지 않는다. years는 유료 "올해와 내년 운세"의 근거. */
+export function buildUserMessage(saju: SajuResult, gender: "M" | "F", years: YearLuck[] = []): string {
   const { pillars, elements, daeun, dayMaster } = saju;
   const elementLine = (Object.keys(elements.counts) as (keyof typeof elements.counts)[])
     .map((e) => `${e} ${elements.counts[e]}개(${elements.ratios[e]}%)`)
@@ -86,16 +96,12 @@ ${pillarLine("시주", pillars.hour)}
 ${elementLine}
 
 [대운] 대운수 ${daeun.number}, ${daeun.forward ? "순행" : "역행"}
-${daeunLine}`;
+${daeunLine}${years.length ? `\n\n[세운] (해마다 입춘 무렵부터 바뀜)\n${years.map(yearLuckLine).join("\n")}` : ""}`;
 }
 
 /* ───────────── 궁합 ───────────── */
 
-/** 무료: 총평·끌리는 점 / 유료(상세 리포트): 연애 스타일·갈등·결혼과 장래·관계 조언 */
-export const GUNGHAP_SECTIONS: Record<ReportTier, readonly string[]> = {
-  free: ["궁합 총평", "서로에게 끌리는 점"],
-  paid: ["연애 스타일", "갈등 포인트와 대화법", "결혼과 장래", "관계를 위한 조언"],
-};
+export const GUNGHAP_SECTIONS: Record<ReportTier, readonly string[]> = GUNGHAP_SECTION_LIST;
 
 const GUNGHAP_GUIDES: Record<string, string> = {
   "궁합 총평": "제공된 궁합 점수와 관계(일간·일지·띠·오행 보완)를 종합한 두 사람 관계의 큰 그림.",

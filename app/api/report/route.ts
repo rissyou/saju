@@ -4,6 +4,8 @@ import { PaymentConfigError, getSigningSecret } from "@/lib/pay/config";
 import { inputHash, verifyUnlockToken } from "@/lib/pay/token";
 import { calculateSaju, SajuInputError } from "@/lib/saju/calculate";
 import { parseBirthInput } from "@/lib/saju/validate";
+import { yearLuck } from "@/lib/sinnyeon/yearLuck";
+import { kstDate } from "@/lib/today";
 
 /** 스트리밍 응답이 끊기지 않도록 함수 실행 시간 상한을 넉넉히 둔다 (Vercel) */
 export const maxDuration = 60;
@@ -49,7 +51,10 @@ export async function POST(request: Request) {
   }
 
   try {
-    const stream = streamReport(saju, parsed.input.gender, tier, request.signal);
+    // 유료 "올해와 내년 운세": 한국 시각 기준 올해·내년의 세운을 코드로 계산해 넘긴다
+    const thisYear = kstDate(Date.now()).year;
+    const years = tier === "paid" ? [thisYear, thisYear + 1].map((y) => yearLuck(saju, y)) : [];
+    const stream = streamReport(saju, parsed.input.gender, tier, request.signal, years);
     return new Response(stream, {
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
