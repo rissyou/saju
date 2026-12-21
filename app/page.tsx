@@ -1,6 +1,8 @@
 import Link from "next/link";
 import BirthForm from "@/components/BirthForm";
+import ReportMenu from "@/components/ReportMenu";
 import SavedSajuShortcut from "@/components/SavedSajuShortcut";
+import StarField from "@/components/StarField";
 import TellerHero from "@/components/TellerHero";
 import TellerIntro from "@/components/TellerIntro";
 import TrustBadges from "@/components/TrustBadges";
@@ -15,10 +17,13 @@ const MENU = [
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col py-6">
-      <header className="mb-6 text-center">
+      <header className="relative mb-6 text-center">
         <TellerHero />
-        <p className="mt-4 font-serif text-xs tracking-[0.4em] text-seal">四柱八字 · AI REPORT</p>
-        <h1 className="mt-2 font-serif text-[32px] font-bold leading-tight gold-text">AI 사주 리포트</h1>
+        <div className="relative">
+          <StarField />
+          <p className="relative pt-4 font-serif text-xs tracking-[0.4em] text-seal">四柱八字 · AI REPORT</p>
+          <h1 className="relative mt-2 font-serif text-[32px] font-bold leading-tight gold-shimmer">AI 사주 리포트</h1>
+        </div>
         <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">
           절기·서머타임·출생지 경도까지 보정한
           <br />
@@ -33,6 +38,8 @@ export default function Home() {
         <SavedSajuShortcut />
         <BirthForm />
       </section>
+
+      <ReportMenu />
 
       <TellerIntro />
 

@@ -19,6 +19,12 @@ describe("AI 프롬프트", () => {
       expect(prompt).toContain(phrase);
     }
   });
+  it("복담할매 말투로 쓰되 실제 인물처럼 경력을 내세우지 않게 한다", () => {
+    for (const prompt of [buildSystemPrompt("free"), buildSystemPrompt("paid")]) {
+      expect(prompt).toContain("복담할매");
+      expect(prompt).toContain("경력·나이·상담 횟수");
+    }
+  });
   it("사용자 메시지에는 이름·생년월일 원문이 없다", () => {
     const input = {
       name: "홍길동",

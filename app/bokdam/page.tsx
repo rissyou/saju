@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import StarField from "@/components/StarField";
 import { AI_BADGE, AI_PERSONA_NOTICE, TELLER } from "@/lib/teller";
 
 export const metadata: Metadata = {
@@ -26,7 +27,17 @@ const PROMISES: { icon: string; title: string; body: string }[] = [
   { icon: "🔒", title: "비밀은 지켜요", body: "입력한 생년월일은 저장하지 않아요. 회원이 원할 때만 암호화해 보관해요." },
 ];
 
-const TOPICS = ["총운", "성격", "재물운", "연애운", "직업과 적성", "개운법", "궁합", "오늘의 운세", "신년운세"];
+/** 캐릭터 설정 이야기 (지어낸 옛날이야기 — 화면에 설정임을 함께 표시한다) */
+const STORY: { mark: string; when: string; title: string; body: string }[] = [
+  { mark: "月", when: "옛날 옛적", title: "달 밝은 밤에 태어난 아이", body: "보름달이 유난히 밝던 밤, 산골 서당집 막내로 태어났대요. 동네 어른들은 “복을 담고 온 아이”라며 복담이라 불렀어요." },
+  { mark: "干", when: "일곱 살", title: "노래로 외운 스물두 글자", body: "훈장 할아버지 무릎에 앉아 천간 열 글자, 지지 열두 글자를 동요처럼 흥얼거리며 외웠어요." },
+  { mark: "星", when: "열다섯 살", title: "장독대 위의 별 공부", body: "밤마다 장독대에 올라 별을 세며, 스물네 절기가 바뀌는 때를 하늘에서 읽는 법을 익혔어요." },
+  { mark: "書", when: "스무 살", title: "닳고 닳은 만세력 책", body: "책장이 보풀이 일 때까지 만세력을 넘기며 육십갑자를 손가락 마디로 짚어 냈어요." },
+  { mark: "茶", when: "마흔 즈음", title: "찻주전자가 끓는 사랑방", body: "사랑방에 찻주전자를 올려 두고, 마음이 무거운 이웃의 이야기를 들어 주는 것이 할매의 낙이었대요." },
+  { mark: "福", when: "그리고 지금", title: "AI 이야기꾼이 된 복담할매", body: "어려운 계산은 정확한 컴퓨터에게 맡기고, 할매는 따뜻한 말만 골라 담기로 했어요. 그렇게 AI 사주 이야기꾼 복담할매가 되었답니다." },
+];
+
+const TOPICS =["총운", "성격", "재물운", "연애운", "직업과 적성", "개운법", "궁합", "오늘의 운세", "신년운세"];
 
 const SAYINGS = [
   "어서 와요. 차 한 잔 따라 놓고, 당신 이야기 천천히 들어 볼게요.",
@@ -50,6 +61,7 @@ export default function BokdamPage() {
       {/* 초상 */}
       <section aria-labelledby="bokdam-name" className="relative text-center">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-6 mx-auto h-80 w-80 rounded-full bg-seal/20 blur-3xl" />
+        <StarField />
         <p className="relative font-serif text-xs tracking-[0.5em] text-seal">AI 사주 이야기꾼</p>
         <div className="ornate-frame relative mx-auto mt-4 w-[78%]">
           {TELLER.portrait && (
@@ -70,7 +82,7 @@ export default function BokdamPage() {
             福談
           </span>
         </div>
-        <h1 id="bokdam-name" className="mt-8 font-serif text-4xl font-black gold-text">
+        <h1 id="bokdam-name" className="mt-8 relative font-serif text-4xl font-black gold-shimmer">
           {TELLER.name}
         </h1>
         <p className="mt-1 text-xs text-ink-soft">{AI_BADGE}</p>
@@ -92,6 +104,38 @@ export default function BokdamPage() {
             </div>
           ))}
         </dl>
+      </section>
+
+      {/* 옛날이야기 연표 */}
+      <Divider label="傳說" />
+      <section aria-labelledby="bokdam-story" className="relative mt-3">
+        <StarField />
+        <h2 id="bokdam-story" className="relative text-center font-serif text-2xl font-bold">
+          옛날 옛적, <span className="gold-shimmer">복담할매</span> 이야기
+        </h2>
+        <div className="relative mt-6">
+        <span aria-hidden className="story-line absolute bottom-0 left-[22px] top-0 w-px" />
+        <ol className="relative pl-14">
+          {STORY.map((s, i) => (
+            <li key={s.when} className="relative pb-6 last:pb-0">
+              <span
+                aria-hidden
+                className={`absolute -left-14 top-0 grid size-11 place-items-center rounded-full font-serif text-lg font-bold ${
+                  i === STORY.length - 1 ? "bg-seal text-night shadow-[0_0_24px_rgba(212,175,90,0.6)]" : "border border-seal/60 bg-night text-seal"
+                }`}
+              >
+                {s.mark}
+              </span>
+              <p className="text-xs tracking-widest text-seal">{s.when}</p>
+              <p className="mt-0.5 font-serif text-[17px] font-bold">{s.title}</p>
+              <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+        </div>
+        <p className="relative mt-5 rounded-xl border border-line bg-card/60 px-4 py-2 text-center text-[13px] text-ink-soft">
+          ※ 캐릭터를 위해 지어낸 옛날이야기예요. 복담할매는 {AI_PERSONA_NOTICE}이에요.
+        </p>
       </section>
 
       {/* 약속 */}
