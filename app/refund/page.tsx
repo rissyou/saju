@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { priceLabel } from "@/lib/prices";
+import { UNLOCK_DAYS, priceLabel } from "@/lib/prices";
 import PolicyPage from "@/components/PolicyPage";
 import { BUSINESS } from "@/lib/site";
 
@@ -12,6 +12,7 @@ export default function RefundPage() {
       <section>
         <h2>1. 상품 안내</h2>
         <p>상세 리포트(사주 {priceLabel("saju")}, 궁합 {priceLabel("gunghap")})는 결제 즉시 AI가 생성해 화면으로 제공하는 디지털 콘텐츠입니다.</p>
+        <p>이용 기간(서비스 제공 기간): 결제일로부터 {UNLOCK_DAYS}일 동안 같은 리포트를 다시 열람할 수 있으며, 기간이 지나면 열람이 종료됩니다.</p>
       </section>
       <section>
         <h2>2. 환불이 가능한 경우</h2>

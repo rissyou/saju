@@ -10,6 +10,9 @@ export const PRODUCTS: Record<Product, { price: number; orderName: string }> = {
   gunghap: { price: 9900, orderName: "AI 궁합 상세 리포트" },
 };
 
+/** 결제 후 상세 리포트를 다시 열람할 수 있는 기간(일) — 토스 심사의 "서비스 제공 주기" */
+export const UNLOCK_DAYS = 30;
+
 export function priceLabel(product: Product): string {
   return `${PRODUCTS[product].price.toLocaleString("ko-KR")}원`;
 }

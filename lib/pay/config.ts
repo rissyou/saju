@@ -2,9 +2,10 @@ import "server-only";
 
 /** 상품별 가격·주문명은 lib/prices.ts 한 곳에서 관리한다. 결제 승인 시 그 값과 대조하므로 클라이언트 값은 믿지 않는다. */
 export { PRODUCTS } from "@/lib/prices";
+import { UNLOCK_DAYS } from "@/lib/prices";
 
 /** 열람권 유효 기간 */
-export const UNLOCK_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+export const UNLOCK_TTL_MS = UNLOCK_DAYS * 24 * 60 * 60 * 1000;
 
 export const TOSS_API_BASE = "https://api.tosspayments.com";
 

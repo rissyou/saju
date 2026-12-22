@@ -1,5 +1,5 @@
 import { SAJU_SECTIONS as REPORT_SECTIONS } from "@/lib/reportSections";
-import { priceLabel } from "@/lib/prices";
+import { UNLOCK_DAYS, priceLabel } from "@/lib/prices";
 import { TELLER } from "@/lib/teller";
 
 const SECTION_DESC: Record<string, string> = {
@@ -45,7 +45,7 @@ export default function ReportMenu() {
           ))}
         </ol>
         <p className="mt-3 text-[13px] leading-relaxed text-ink-soft">
-          무료 풀이를 본 뒤, 결과 화면에서 원할 때만 결제해요. 두 사람 궁합 상세 리포트는 {priceLabel("gunghap")}이에요.
+          무료 풀이를 본 뒤, 결과 화면에서 원할 때만 결제해요. 두 사람 궁합 상세 리포트는 {priceLabel("gunghap")}이에요. 결제 후 {UNLOCK_DAYS}일 동안 다시 볼 수 있어요.
         </p>
       </div>
     </section>
